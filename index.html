@@ -113,6 +113,8 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .menu-items select{max-width:170px}
 .menu-items .sep{width:1px; height:22px; background:var(--line2); margin:0 4px}
 .views-bar{display:flex; align-items:center; gap:8px; padding:6px 10px 0}
+.qr{display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.row-tog{padding:2px 6px; font-size:9px; letter-spacing:.1em; color:var(--mute)}
 .menu-check{display:inline-flex; gap:4px; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap}
 body.hide-pos .pos-bar{display:none}
 body.big-charts .tile-bar,body.big-charts .pos-bar{display:none}
@@ -157,6 +159,15 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
 
 <div id="settingsBox" class="box glass hidden">
+  <span class="bar">
+    <span class="muted menu-check">Symbol rows</span>
+    <button id="hideSymAll">Hide all</button>
+    <button id="showSymAll">Show all</button>
+    <span class="sep"></span>
+    <span class="muted menu-check">Buy rows</span>
+    <button id="hidePosAll">Hide all</button>
+    <button id="showPosAll">Show all</button>
+  </span>
   <span id="keyRow" class="bar">
     <label class="muted">Finnhub API key (live stock prices)
       <input id="finnKey" type="password" placeholder="Paste your free key" style="width:260px">
@@ -276,6 +287,35 @@ function toEmbed(u){
   return u;
 }
 
+/* Per-screen row toggles: hide the symbol row and/or the buy row. The profit line always stays. */
+const ROW_KEY = 'twall-v3-rows';
+let rowState = jget(ROW_KEY, {});
+function rowHidden(i, which){ return !!(rowState[i] && rowState[i][which]); }
+function setRowHidden(i, which, val){
+  rowState[i] = rowState[i] || {};
+  rowState[i][which] = val;
+  jset(ROW_KEY, rowState);
+  applyRows(i);
+}
+function applyRows(i){
+  const t = tiles[i];
+  if(!t || !t.bar) return;
+  const symH = rowHidden(i, 'sym'), posH = rowHidden(i, 'pos');
+  t.bar.hidden = symH;
+  t.symTog.textContent = symH ? 'Symbol ▴' : 'Symbol ▾';
+  t.posBar.hidden = posH;
+  t.posTog.textContent = posH ? 'Buy ▴' : 'Buy ▾';
+}
+
+/* Settings: hide or show every screen's symbol row or buy row at once */
+function setAllRows(which, hide){
+  tiles.forEach((t, i) => { if(slots[i].type === 'chart') setRowHidden(i, which, hide); });
+}
+$('hideSymAll').addEventListener('click', () => setAllRows('sym', true));
+$('showSymAll').addEventListener('click', () => setAllRows('sym', false));
+$('hidePosAll').addEventListener('click', () => setAllRows('pos', true));
+$('showPosAll').addEventListener('click', () => setAllRows('pos', false));
+
 function buildChart(i){
   const symIn = h('input', {type:'text', spellcheck:'false', placeholder:'NASDAQ:AAPL'});
   const intSel = h('select', {title:'Interval'}, INTERVALS.map(([v, l]) => h('option', {value:v, text:l})));
@@ -287,13 +327,19 @@ function buildChart(i){
   const shIn = h('input', {type:'number', step:'any', min:'0', placeholder:'Shares (opt.)'});
   const posBtn = h('button', {text:'Save position'});
   const frame = h('iframe', {allow:'fullscreen', title:'Chart ' + (i + 1)});
+  const symTog = h('button', {class:'row-tog', title:'Show or hide the symbol row', text:'Symbol ▾'});
+  const posTog = h('button', {class:'row-tog', title:'Show or hide the buy row', text:'Buy ▾'});
+  const bar = h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), symIn, intSel, applyBtn, openA]);
+  const posBar = h('div', {class:'pos-bar'}, [buyIn, shIn, posBtn]);
   const el = h('section', {class:'tile'}, [
-    h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), symIn, intSel, applyBtn, openA]),
-    h('div', {class:'quote'}, [last, pl]),
-    h('div', {class:'pos-bar'}, [buyIn, shIn, posBtn]),
+    bar,
+    h('div', {class:'quote'}, [last, h('span', {class:'qr'}, [pl, symTog, posTog])]),
+    posBar,
     frame
   ]);
-  const t = {i, el, symIn, intSel, openA, last, pl, buyIn, shIn, frame, price:null, note:'', timer:null};
+  const t = {i, el, bar, posBar, symTog, posTog, symIn, intSel, openA, last, pl, buyIn, shIn, frame, price:null, note:'', timer:null};
+  symTog.addEventListener('click', () => setRowHidden(i, 'sym', !rowHidden(i, 'sym')));
+  posTog.addEventListener('click', () => setRowHidden(i, 'pos', !rowHidden(i, 'pos')));
 
   applyBtn.addEventListener('click', () => {
     const v = symIn.value.trim().toUpperCase();
@@ -425,6 +471,7 @@ function buildTiles(){
     const t = i === STREAM_SLOT ? buildStream(i) : buildChart(i);
     tiles.push(t);
     grid.appendChild(t.el);
+    applyRows(i);
   }
 }
 
