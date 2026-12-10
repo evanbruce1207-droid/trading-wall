@@ -139,15 +139,16 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .logo-tk{position:absolute; left:0; right:0; overflow:hidden; white-space:nowrap; font:12px ui-monospace,monospace; color:#c9a27a; letter-spacing:1px}
 .logo-tk.top{top:9%}
 .logo-tk.bot{bottom:9%; text-align:right}
-.logo-tk span{display:inline-block; padding-left:100%; animation:logoScroll 28s linear infinite}
-.logo-tk.bot span{animation-direction:reverse}
-@keyframes logoScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.logo-tk .trk{display:inline-flex; white-space:nowrap; animation:logoScroll 28s linear infinite}
+.logo-tk .trk span{display:inline-block; white-space:nowrap}
+.logo-tk.bot .trk{animation-direction:reverse}
+@keyframes logoScroll{from{transform:translateX(0)}to{transform:translateX(-25%)}}
 .logo-word{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px}
 .logo-word b{font-size:clamp(20px,3.6vw,40px); font-weight:600; color:#fff4e8; letter-spacing:.5px; text-shadow:0 0 18px rgba(0,0,0,.9), 0 0 24px rgba(255,120,40,.45)}
 .logo-word i{font-style:normal; font-size:clamp(9px,1.1vw,11px); letter-spacing:4px; color:#ff9a4d; text-shadow:0 0 10px rgba(0,0,0,.9), 0 0 12px rgba(255,120,40,.6)}
 .tk-up{font-style:normal; color:#3fe07a; text-shadow:0 0 6px rgba(63,224,122,.6); margin-right:4px}
-.stream-body:not(.covered) .logo-sweep,.stream-body:not(.covered) .logo-tk span{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.logo-sweep,.logo-tk span{animation:none}}
+.stream-body:not(.covered) .logo-sweep,.stream-body:not(.covered) .logo-tk .trk{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.logo-sweep,.logo-tk .trk{animation:none}}
 
 /* Notes panel */
 #notesPanel{
@@ -244,7 +245,8 @@ body.big-charts .quote{padding:4px 8px}
 .bottom-body{flex:1; min-height:0; display:flex}
 .bottom-card[hidden]{display:none !important}
 .map-body{height:clamp(480px,64vh,820px)}
-.news-body{height:clamp(420px,52vh,700px)}
+.news-body{height:clamp(520px,72vh,900px); overflow-y:auto; overflow-x:hidden; display:block; -webkit-overflow-scrolling:touch}
+.news-body .tradingview-widget-container{height:100%}
 footer{color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:10px 18px 22px; border-top:1px solid var(--line); margin-top:6px}
 
 body.notes-only #topbar,body.notes-only #bottom,body.notes-only main,body.notes-only #settingsBox,body.notes-only footer,body.notes-only #tabs,body.notes-only .pane,body.notes-only #menu,body.notes-only .views-bar{display:none}
@@ -269,7 +271,6 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
         <button id="saveLayout" class="primary">Save</button>
         <span class="sep"></span>
         <button id="notesBtn" class="menu-item">Notes</button>
-        <button id="newsBtn" class="menu-item">News</button>
         <button id="settingsBtn" class="menu-item">Settings</button>
       </div>
       <button id="menuBtn" class="primary">Menu ▾</button>
@@ -306,11 +307,12 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
     <h3>Screens</h3>
     <div class="set-row"><label class="muted menu-check"><input id="hidePos" type="checkbox"> Hide buy fields</label></div>
     <div class="set-row"><label class="muted menu-check"><input id="hideSym" type="checkbox"> Hide symbol fields</label></div>
+    <div class="set-row"><label class="muted menu-check"><input id="bigChk" type="checkbox"> Large charts</label></div>
+    <div class="set-row"><label class="muted menu-check"><input id="allChk" type="checkbox"> Hide all</label></div>
   </section>
 
   <section class="set-sec">
     <h3>Bottom section</h3>
-    <div class="set-row"><label class="muted menu-check"><input id="showMap" type="checkbox"> Market map</label></div>
     <div class="set-row"><label class="muted menu-check"><input id="showNews" type="checkbox"> Headlines</label></div>
   </section>
 
@@ -327,25 +329,12 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
     <div id="keyStatus" class="muted"></div>
   </section>
 
-  <section class="set-sec">
-    <h3>News</h3>
-    <div class="set-row">
-      <input id="newsUrl" type="password" placeholder="https://www.wsj.com" style="flex:1; min-width:200px">
-      <button id="toggleNewsUrl">Show</button>
-      <button id="saveNews" class="primary">Save link</button>
-    </div>
-    <div class="set-row">
-      <label class="muted"><input id="newsShow" type="checkbox"> Show News button</label>
-    </div>
-    <div id="newsStatus" class="muted"></div>
-  </section>
+  
 
 </div>
 
 <div class="views-bar"><button id="viewsToggle">Views ▾</button>
 <div class="mkt closed" id="mkt"><span class="mkt-dot"></span><span id="mktText">US market</span></div>
-<button id="bigBtn" class="view-btn">Large charts</button>
-<button id="allBtn" class="view-btn">Hide all</button>
 <nav id="tabs" class="tabs" hidden>
   <button class="tab on" data-tab="wall">Trading wall</button>
   <button class="tab" data-tab="map">Market map</button>
@@ -359,17 +348,7 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 <section id="pane-active" class="pane" hidden></section>
 <section id="pane-portfolio" class="pane pf-wallpaper pf-page" hidden></section>
 
-<aside id="newsPanel">
-  <div class="notes-head">
-    <strong>News</strong>
-    <span class="bar">
-      <a id="newsOpenTab" target="_blank" rel="noopener">Open in tab</a>
-      <button id="closeNews">Close</button>
-    </span>
-  </div>
-  <iframe id="newsFrame" title="News" referrerpolicy="no-referrer-when-downgrade"></iframe>
-  <div id="newsHint" class="muted">If the site stays blank, it doesn't allow being shown inside another page. Use Open in tab.</div>
-</aside>
+
 
 <aside id="notesPanel">
   <div class="notes-head">
@@ -384,11 +363,7 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
 <section id="bottom" class="bottom">
   <div id="tapeWrap" class="tape"></div>
-  <div class="bottom-card" id="mapCard">
-    <div class="bottom-head">Market map</div>
-    <div id="mapWrap" class="bottom-body map-body"></div>
-  </div>
-  <div class="bottom-card" id="newsCard">
+    <div class="bottom-card" id="newsCard">
     <div class="bottom-head">Headlines</div>
     <div id="newsWrap" class="bottom-body news-body"></div>
   </div>
@@ -623,13 +598,14 @@ function buildStream(i){
   const cover = h('div', {class:'logo-cover', 'aria-hidden':'true'}, [
     cv,
     h('div', {class:'logo-sweep'}),
-    h('div', {class:'logo-tk top'}, [h('span', {text:'SPY · QQQ · AAPL · NVDA · META · TSLA · AMZN · MSFT · BTC · '})]),
-    h('div', {class:'logo-tk bot'}, [h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · WARNERBRUCE&CO · TRADING FLOOR · '})]),
+    h('div', {class:'logo-tk top'}, [h('div', {class:'trk'}, [h('span'), h('span'), h('span'), h('span')])]),
+    h('div', {class:'logo-tk bot'}, [h('div', {class:'trk'}, [h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · '}), h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · '}), h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · '}), h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · '})])]),
     h('div', {class:'logo-word'}, [h('b', {text:'WarnerBruce&Co'}), h('i', {text:'TRADING FLOOR'})])
   ]);
   const body = h('div', {class:'stream-body'}, [empty, frame, cover]);
   const syms = ['SPY','QQQ','AAPL','NVDA','META','TSLA','AMZN','MSFT','BTC'];
-  cover.querySelector('.logo-tk.top span').innerHTML = syms.concat(syms).map(x => '<i class="tk-up">▲</i>' + x).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '&nbsp;&nbsp;&nbsp;&nbsp;';
+  const topCopy = syms.map(x => '<i class="tk-up">▲</i>' + x).join('&nbsp;&nbsp;') + '&nbsp;&nbsp;&nbsp;&nbsp;';
+  cover.querySelectorAll('.logo-tk.top .trk span').forEach(sp => { sp.innerHTML = topCopy; });
   const el = h('section', {class:'tile stream'}, [
     h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), h('span', {class:'stream-title', text:'Middle box'})]),
     body
@@ -743,16 +719,16 @@ function applyView(){
   document.body.classList.toggle('hide-sym', !!view.hideSym);
   document.body.classList.toggle('big-charts', !!view.big || !!view.hideAll);
   document.body.classList.toggle('hide-all', !!view.hideAll);
+  $('bigChk').checked = !!view.big;
+  $('allChk').checked = !!view.hideAll;
   $('hidePos').checked = !!view.hidePos;
   $('hideSym').checked = !!view.hideSym;
-  $('bigBtn').classList.toggle('on', !!view.big);
-  $('allBtn').classList.toggle('on', !!view.hideAll);
 }
 function saveView(){ jset(VIEW_KEY, view); applyView(); }
 $('hidePos').addEventListener('change', e => { view.hidePos = e.target.checked; saveView(); });
 $('hideSym').addEventListener('change', e => { view.hideSym = e.target.checked; saveView(); });
-$('bigBtn').addEventListener('click', () => { view.big = !view.big; saveView(); });
-$('allBtn').addEventListener('click', () => { view.hideAll = !view.hideAll; saveView(); });
+$('bigChk').addEventListener('change', e => { view.big = e.target.checked; saveView(); });
+$('allChk').addEventListener('change', e => { view.hideAll = e.target.checked; saveView(); });
 applyView();
 
 /* Notes */
@@ -772,57 +748,13 @@ $('popout').addEventListener('click', () => {
   window.open(location.pathname + '#notes', 'twall-notes', 'width=420,height=760');
 });
 
-/* News button: opens the website you save in Settings */
-const NEWS_KEY = 'twall-v3-news';
-$('newsUrl').value = jget(NEWS_KEY, '');
-$('saveNews').addEventListener('click', () => {
-  let u = $('newsUrl').value.trim();
-  if(u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
-  $('newsUrl').value = u;
-  jset(NEWS_KEY, u);
-  $('newsStatus').textContent = u ? 'News link saved.' : 'News link cleared.';
-});
-$('newsBtn').addEventListener('click', () => {
-  const u = jget(NEWS_KEY, '');
-  if(!u){
-    $('settingsBox').classList.remove('hidden');
-    $('newsStatus').textContent = 'Paste a news website here and press Save news link.';
-    $('newsUrl').focus();
-    return;
-  }
-  const panel = $('newsPanel');
-  if(panel.classList.contains('open')){ panel.classList.remove('open'); return; }
-  $('newsOpenTab').href = u;
-  if($('newsFrame').dataset.src !== u){ $('newsFrame').dataset.src = u; $('newsFrame').src = u; }
-  panel.classList.add('open');
-});
-$('closeNews').addEventListener('click', () => $('newsPanel').classList.remove('open'));
-
-/* Hide or show the link and the News button */
-const NEWS_SHOW_KEY = 'twall-v3-news-show';
-$('newsShow').checked = jget(NEWS_SHOW_KEY, true);
-$('newsBtn').hidden = !$('newsShow').checked;
-$('newsShow').addEventListener('change', () => {
-  jset(NEWS_SHOW_KEY, $('newsShow').checked);
-  $('newsBtn').hidden = !$('newsShow').checked;
-});
-$('toggleNewsUrl').addEventListener('click', () => {
-  const f = $('newsUrl');
-  const hidden = f.type === 'password';
-  f.type = hidden ? 'text' : 'password';
-  $('toggleNewsUrl').textContent = hidden ? 'Hide' : 'Show';
-});
-
 /* Bottom section: show or hide the market map and headlines */
 const BOTTOM_KEY = 'twall-v3-bottom';
-const bottomView = Object.assign({map: true, news: true}, jget(BOTTOM_KEY, {}));
+const bottomView = {news: true, ...jget(BOTTOM_KEY, {})};
 function applyBottom(){
-  $('mapCard').hidden = !bottomView.map;
   $('newsCard').hidden = !bottomView.news;
-  $('showMap').checked = bottomView.map;
   $('showNews').checked = bottomView.news;
 }
-$('showMap').addEventListener('change', e => { bottomView.map = e.target.checked; jset(BOTTOM_KEY, bottomView); applyBottom(); });
 $('showNews').addEventListener('change', e => { bottomView.news = e.target.checked; jset(BOTTOM_KEY, bottomView); applyBottom(); });
 applyBottom();
 
@@ -931,7 +863,6 @@ function tvEmbed(name, cfg, fill){
 }
 function buildBottom(){
   $('tapeWrap').appendChild(tvEmbed('ticker-tape', TAPE_CFG, false));
-  $('mapWrap').appendChild(h('iframe', {src: PANE_SRC.map, title: 'Market map'}));
   $('newsWrap').appendChild(tvEmbed('timeline', TIMELINE_CFG, true));
 }
 // Portfolio: every position you have entered, valued at the last price its screen received.
