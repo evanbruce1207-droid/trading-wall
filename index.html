@@ -191,6 +191,8 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .menu-check{display:inline-flex; gap:4px; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap}
 body.hide-pos .pos-bar{display:none}
 body.hide-sym .tile-bar{display:none}
+/* Lock charts: wheel and clicks pass through the chart to the page */
+body.lock-charts .tile:not(.stream) iframe{pointer-events:none}
 .tile-bar[hidden],.pos-bar[hidden]{display:none !important}
 body.big-charts .tile-bar,body.big-charts .pos-bar{display:none}
 body.hide-all #bottom{display:none}
@@ -309,6 +311,7 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
     <div class="set-row"><label class="muted menu-check"><input id="hideSym" type="checkbox"> Hide symbol fields</label></div>
     <div class="set-row"><label class="muted menu-check"><input id="bigChk" type="checkbox"> Large charts</label></div>
     <div class="set-row"><label class="muted menu-check"><input id="allChk" type="checkbox"> Hide all</label></div>
+    <div class="set-row"><label class="muted menu-check"><input id="lockChk" type="checkbox"> Lock charts (scroll the page, not the charts)</label></div>
   </section>
 
   <section class="set-sec">
@@ -713,7 +716,7 @@ refreshKeyUI();
 
 /* Display options. Fields are set in Settings. Large charts and Hide all are buttons on the screens. */
 const VIEW_KEY = 'twall-v3-view-2';
-const view = Object.assign({hidePos:false, hideSym:false, big:false, hideAll:false}, jget(VIEW_KEY, {}));
+const view = Object.assign({hidePos:false, hideSym:false, big:false, hideAll:false, lock:false}, jget(VIEW_KEY, {}));
 function applyView(){
   document.body.classList.toggle('hide-pos', !!view.hidePos);
   document.body.classList.toggle('hide-sym', !!view.hideSym);
@@ -721,6 +724,8 @@ function applyView(){
   document.body.classList.toggle('hide-all', !!view.hideAll);
   $('bigChk').checked = !!view.big;
   $('allChk').checked = !!view.hideAll;
+  document.body.classList.toggle('lock-charts', !!view.lock);
+  $('lockChk').checked = !!view.lock;
   $('hidePos').checked = !!view.hidePos;
   $('hideSym').checked = !!view.hideSym;
 }
@@ -729,6 +734,7 @@ $('hidePos').addEventListener('change', e => { view.hidePos = e.target.checked; 
 $('hideSym').addEventListener('change', e => { view.hideSym = e.target.checked; saveView(); });
 $('bigChk').addEventListener('change', e => { view.big = e.target.checked; saveView(); });
 $('allChk').addEventListener('change', e => { view.hideAll = e.target.checked; saveView(); });
+$('lockChk').addEventListener('change', e => { view.lock = e.target.checked; saveView(); });
 applyView();
 
 /* Notes */
