@@ -87,6 +87,43 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .empty-stream{flex:1; display:grid; place-items:center; color:var(--mute); padding:20px; text-align:center; font-size:11px; letter-spacing:.08em; text-transform:uppercase}
 .iconlink{color:var(--ink); text-decoration:none; padding:0 6px; font-size:14px}
 
+/* Settings panel: one column per topic, each with a heading and one row of controls */
+.settings{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0; padding:0; border-left:0; border-right:0; background:var(--panel2)}
+.set-sec{padding:14px 18px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line)}
+.set-sec h3{margin:0 0 10px; font-size:10px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--heat-a)}
+.set-sec h3 .muted{letter-spacing:.06em; text-transform:none; font-weight:400}
+.set-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.set-row:last-child{margin-bottom:0}
+.set-label{min-width:96px; color:var(--mute); font-size:11px; text-transform:uppercase; letter-spacing:.08em}
+.seg{display:flex; width:100%}
+.seg button{flex:1}
+.seg button.on{color:var(--ink); border-color:var(--heat-a); box-shadow:inset 0 -2px 0 var(--heat-b)}
+#keyStatus:empty,#newsStatus:empty{display:none}
+#keyStatus,#newsStatus{margin-top:8px; font-size:11px}
+
+/* Stream cover: a dark logo panel that fades over the live stream */
+.stream-body{position:relative; flex:1; display:flex; flex-direction:column; min-height:250px}
+.stream-body iframe,.stream-body .empty-stream{transition:opacity .6s ease}
+.stream-body.covered iframe,.stream-body.covered .empty-stream{opacity:0; pointer-events:none}
+.logo-cover{position:absolute; inset:0; z-index:2; background:#05060a; overflow:hidden; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .8s ease, visibility .8s}
+.stream-body.covered .logo-cover{opacity:1; visibility:visible}
+.tile.stream.logo-only .tile-bar{display:none}
+.logo-cv{position:absolute; inset:0; width:100%; height:100%; opacity:1}
+.logo-sweep{position:absolute; top:0; bottom:0; width:18%; left:-20%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent); animation:logoSweep 7s linear infinite}
+@keyframes logoSweep{from{transform:translateX(0)}to{transform:translateX(620%)}}
+.logo-tk{position:absolute; left:0; right:0; overflow:hidden; white-space:nowrap; font:12px ui-monospace,monospace; color:#c9a27a; letter-spacing:1px}
+.logo-tk.top{top:9%}
+.logo-tk.bot{bottom:9%; text-align:right}
+.logo-tk span{display:inline-block; padding-left:100%; animation:logoScroll 28s linear infinite}
+.logo-tk.bot span{animation-direction:reverse}
+@keyframes logoScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.logo-word{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px}
+.logo-word b{font-size:clamp(20px,3.6vw,40px); font-weight:600; color:#fff4e8; letter-spacing:.5px; text-shadow:0 0 18px rgba(0,0,0,.9), 0 0 24px rgba(255,120,40,.45)}
+.logo-word i{font-style:normal; font-size:clamp(9px,1.1vw,11px); letter-spacing:4px; color:#ff9a4d; text-shadow:0 0 10px rgba(0,0,0,.9), 0 0 12px rgba(255,120,40,.6)}
+.tk-up{font-style:normal; color:#3fe07a; text-shadow:0 0 6px rgba(63,224,122,.6); margin-right:4px}
+.stream-body:not(.covered) .logo-sweep,.stream-body:not(.covered) .logo-tk span{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.logo-sweep,.logo-tk span{animation:none}}
+
 /* Notes panel */
 #notesPanel{
   position:fixed; top:0; right:0; bottom:0; width:360px; z-index:10;
@@ -158,31 +195,63 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 </header>
 
 
-<div id="settingsBox" class="box glass hidden">
-  <span class="bar">
-    <span class="muted menu-check">Symbol rows</span>
-    <button id="hideSymAll">Hide all</button>
-    <button id="showSymAll">Show all</button>
-    <span class="sep"></span>
-    <span class="muted menu-check">Buy rows</span>
-    <button id="hidePosAll">Hide all</button>
-    <button id="showPosAll">Show all</button>
-  </span>
-  <span id="keyRow" class="bar">
-    <label class="muted">Finnhub API key (live stock prices)
-      <input id="finnKey" type="password" placeholder="Paste your free key" style="width:260px">
-    </label>
-    <button id="saveKey" class="primary">Save key</button>
-  </span>
-  <span id="keySaved" class="muted" hidden>Finnhub key saved <button id="clearKey">Remove key</button></span>
-  <span id="keyStatus" class="muted"></span>
-  <label class="muted">News website
-    <input id="newsUrl" type="password" placeholder="https://www.wsj.com" style="width:260px">
-  </label>
-  <button id="toggleNewsUrl">Show</button>
-  <button id="saveNews" class="primary">Save news link</button>
-  <label class="muted"><input id="newsShow" type="checkbox"> Show News button</label>
-  <span id="newsStatus" class="muted"></span>
+<div id="settingsBox" class="settings glass hidden">
+
+  <section class="set-sec">
+    <h3>Middle box</h3>
+    <div class="set-row">
+      <div class="seg">
+        <button data-mode="logo">Logo</button>
+        <button data-mode="stock">Stock</button>
+        <button data-mode="stream">Live stream</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <input id="midUrl" type="text" spellcheck="false" placeholder="Live stream link (YouTube or embed)" style="flex:1; min-width:200px">
+      <button id="midApply" class="primary">Apply link</button>
+    </div>
+  </section>
+
+  <section class="set-sec">
+    <h3>Screens</h3>
+    <div class="set-row">
+      <span class="set-label">Symbol rows</span>
+      <button id="hideSymAll">Hide all</button>
+      <button id="showSymAll">Show all</button>
+    </div>
+    <div class="set-row">
+      <span class="set-label">Buy rows</span>
+      <button id="hidePosAll">Hide all</button>
+      <button id="showPosAll">Show all</button>
+    </div>
+  </section>
+
+  <section class="set-sec">
+    <h3>Finnhub key <span class="muted">(live stock prices)</span></h3>
+    <div id="keyRow" class="set-row">
+      <input id="finnKey" type="password" placeholder="Paste your free key" style="flex:1; min-width:200px">
+      <button id="saveKey" class="primary">Save key</button>
+    </div>
+    <div id="keySaved" class="set-row muted" hidden>
+      <span>Finnhub key saved</span>
+      <button id="clearKey">Remove key</button>
+    </div>
+    <div id="keyStatus" class="muted"></div>
+  </section>
+
+  <section class="set-sec">
+    <h3>News</h3>
+    <div class="set-row">
+      <input id="newsUrl" type="password" placeholder="https://www.wsj.com" style="flex:1; min-width:200px">
+      <button id="toggleNewsUrl">Show</button>
+      <button id="saveNews" class="primary">Save link</button>
+    </div>
+    <div class="set-row">
+      <label class="muted"><input id="newsShow" type="checkbox"> Show News button</label>
+    </div>
+    <div id="newsStatus" class="muted"></div>
+  </section>
+
 </div>
 
 <div class="views-bar"><button id="viewsToggle">Views ▾</button>
@@ -252,11 +321,11 @@ function jset(k, v){
 
 function normalize(saved){
   if(!Array.isArray(saved) || saved.length !== SLOT_COUNT) return clone(DEFAULT_SLOTS);
-  const ok = saved.every((s, i) => i === STREAM_SLOT ? (s && s.type === 'stream') : (s && s.type === 'chart' && s.symbol));
+  const ok = saved.every((s, i) => i === STREAM_SLOT ? (s && (s.type === 'stream' || (s.type === 'chart' && s.symbol))) : (s && s.type === 'chart' && s.symbol));
   if(!ok) return clone(DEFAULT_SLOTS);
-  return saved.map((s, i) => i === STREAM_SLOT
-    ? {type:'stream', url: s.url || ''}
-    : {type:'chart', symbol: String(s.symbol).toUpperCase(), interval: String(s.interval || '5')});
+  return saved.map((s, i) => (i !== STREAM_SLOT || s.type === 'chart')
+    ? {type:'chart', symbol: String(s.symbol).toUpperCase(), interval: String(s.interval || '5')}
+    : {type:'stream', url: s.url || ''});
 }
 
 let slots = normalize(jget(K.state, null));
@@ -436,29 +505,31 @@ function scheduleTile(i){
 }
 
 function buildStream(i){
-  const urlIn = h('input', {type:'text', spellcheck:'false', placeholder:'Paste live stream embed or YouTube link'});
-  const applyBtn = h('button', {text:'Apply'});
   const frame = h('iframe', {allow:'autoplay; fullscreen; encrypted-media; picture-in-picture', title:'Live stream'});
-  const empty = h('div', {class:'empty-stream', text:'Paste a live stream link above and press Apply'});
-  const el = h('section', {class:'tile stream'}, [
-    h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), h('span', {class:'stream-title', text:'Live stream'}), urlIn, applyBtn]),
-    empty,
-    frame
+  const empty = h('div', {class:'empty-stream', text:'Paste a live stream link in Settings under Middle box'});
+  const cv = h('canvas', {class:'logo-cv', 'aria-hidden':'true'});
+  const cover = h('div', {class:'logo-cover', 'aria-hidden':'true'}, [
+    cv,
+    h('div', {class:'logo-sweep'}),
+    h('div', {class:'logo-tk top'}, [h('span', {text:'SPY · QQQ · AAPL · NVDA · META · TSLA · AMZN · MSFT · BTC · '})]),
+    h('div', {class:'logo-tk bot'}, [h('span', {text:'WARNERBRUCE&CO · TRADING FLOOR · WARNERBRUCE&CO · TRADING FLOOR · '})]),
+    h('div', {class:'logo-word'}, [h('b', {text:'WarnerBruce&Co'}), h('i', {text:'TRADING FLOOR'})])
   ]);
-  const t = {i, el, urlIn, frame, empty};
-  applyBtn.addEventListener('click', () => {
-    slots[i] = {type:'stream', url: urlIn.value.trim()};
-    saveState();
-    refreshStream(i);
-  });
-  urlIn.addEventListener('keydown', e => { if(e.key === 'Enter') applyBtn.click(); });
+  const body = h('div', {class:'stream-body'}, [empty, frame, cover]);
+  const syms = ['SPY','QQQ','AAPL','NVDA','META','TSLA','AMZN','MSFT','BTC'];
+  cover.querySelector('.logo-tk.top span').innerHTML = syms.concat(syms).map(x => '<i class="tk-up">▲</i>' + x).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '&nbsp;&nbsp;&nbsp;&nbsp;';
+  const el = h('section', {class:'tile stream'}, [
+    h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), h('span', {class:'stream-title', text:'Middle box'})]),
+    body
+  ]);
+  const t = {i, el, frame, empty, body, cover, cv, ctx: cv.getContext('2d'), coverTimer: null};
   return t;
 }
 
 function refreshStream(i){
   const t = tiles[i], raw = slots[i].url || '', u = toEmbed(raw);
-  t.urlIn.value = raw;
-  if(u && t.frame.dataset.src !== u){ t.frame.dataset.src = u; t.frame.src = u; }
+  $('midUrl').value = raw;
+  if(u && t.frame.dataset.src !== u){ t.frame.dataset.src = u; if(!covered) t.frame.src = u; }
   t.frame.hidden = !u;
   t.empty.hidden = !!u;
 }
@@ -468,7 +539,7 @@ function buildTiles(){
   grid.innerHTML = '';
   tiles.length = 0;
   for(let i = 0; i < SLOT_COUNT; i++){
-    const t = i === STREAM_SLOT ? buildStream(i) : buildChart(i);
+    const t = slots[i].type === 'chart' ? buildChart(i) : buildStream(i);
     tiles.push(t);
     grid.appendChild(t.el);
     applyRows(i);
@@ -699,6 +770,197 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   if(reduce) draw(); else loop();
 })();
 
+/* Stream cover: a dark, slowly growing 3D data surface with the logo, fades over the live stream */
+const COVER_KEY = 'twall-v3-cover';
+let covered = jget(COVER_KEY, false);
+const CV = {frac:0, last:0, raf:0};
+const CV_N = 48;
+const CV_EQS = [
+  'Sharpe = (μ − r_f) / σ', 'R_t = P_t / P_(t−1) − 1', 'CAGR = (V_T / V_0)^(1/T) − 1',
+  'MDD = max(peak − trough) / peak', 'α_t = r_t − β · r_m,t', 'Equity_t = Equity_(t−1) · (1 + R_t)',
+  'β = Cov(r_i, r_m) / Var(r_m)', 'VaR_95 = −μ + 1.65 · σ', 'f* = p − q / b',
+  'Sortino = (μ − r_f) / σ_down', 'Calmar = CAGR / |MDD|', 'SMA_n = (1/n) Σ P_(t−i)'
+];
+// Equations orbit slowly behind the surface; they are placeholders, not results.
+const CV_RINGS = CV_EQS.map((s, i) => ({
+  s, base: (i / CV_EQS.length) * Math.PI * 2,
+  radius: 1.25 + (i % 3) * 0.22, height: -0.9 + ((i * 0.37) % 1.8),
+  speed: 0.035 + (i % 4) * 0.008
+}));
+// Palette: dark gray (low) -> red -> orange -> yellow (high)
+const CV_STOPS = [
+  [0.0, [58, 58, 60]], [0.35, [150, 40, 34]], [0.6, [236, 74, 34]],
+  [0.82, [255, 150, 46]], [1.0, [255, 226, 96]]
+];
+function cvPalette(v){
+  v = Math.min(1, Math.max(0, v));
+  for(let i = 1; i < CV_STOPS.length; i++){
+    if(v <= CV_STOPS[i][0]){
+      const [v0, c0] = CV_STOPS[i - 1], [v1, c1] = CV_STOPS[i];
+      const m = (v - v0) / (v1 - v0);
+      return [0, 1, 2].map(k => Math.round(c0[k] + (c1[k] - c0[k]) * m));
+    }
+  }
+  return CV_STOPS[CV_STOPS.length - 1][1];
+}
+// Smooth, time-based ripple: no randomness per frame, so it breathes without glitching.
+function cvHeight(x, z, t){
+  const env = 0.55 + 0.45 * Math.sin(t * 0.35 + x * 0.8);
+  return env * (Math.sin(3.2 * x + t * 0.5) * Math.cos(3.2 * z - t * 0.4) * 0.8
+              + 0.25 * Math.sin(6.1 * x - 4.3 * z + t * 0.7));
+}
+function cvProj(x, y, z, W, H, yaw, tilt){
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const X = x * cy - z * sy, Z = x * sy + z * cy;
+  const cx = Math.cos(tilt), sx = Math.sin(tilt);
+  const Y = y * cx - Z * sx, Z2 = y * sx + Z * cx;
+  const p = 3 / (3.4 + Z2);
+  return [W / 2 + X * W * 0.5 * p, H * 0.58 - Y * W * 0.5 * p, Z2];
+}
+function cvDraw(now){
+  const t = tiles[STREAM_SLOT];
+  if(!t || !t.cv) return;
+  const cv = t.cv, ctx = t.ctx;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), hh = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if(cv.width !== w || cv.height !== hh){ cv.width = w; cv.height = hh; }
+  const W = cv.width, H = cv.height;
+  const sec = now / 1000;
+  if(!CV.last) CV.last = sec;
+  CV.last = sec;
+  const yaw = -0.6 + 0.06 * Math.sin(sec * 0.12), tilt = 0.85;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for(const r of CV_RINGS){
+    const a = r.base + sec * r.speed;
+    const p = cvProj(Math.cos(a) * r.radius, r.height, Math.sin(a) * r.radius, W, H, yaw, tilt);
+    const depth = Math.min(1, Math.max(0, (p[2] + 1.5) / 3));
+    const far = Math.max(0.35, 1 - depth);
+    ctx.font = `${Math.round((9 + 4 * (1 - depth)) * dpr)}px ui-monospace, monospace`;
+    ctx.fillStyle = `rgba(200,200,200,${(0.04 + 0.1 * far).toFixed(3)})`;
+    ctx.fillText(r.s, p[0], p[1]);
+  }
+  const pts = [], hs = [];
+  for(let zi = 0; zi <= CV_N; zi++){
+    const z = -1 + zi / CV_N * 2;
+    const row = [], hrow = [];
+    for(let xi = 0; xi <= CV_N; xi++){
+      const x = -1 + xi / CV_N * 2;
+      const y = cvHeight(x, z, sec) * 0.5;
+      row.push(cvProj(x * 1.1, y, z, W, H, yaw, tilt));
+      hrow.push(y);
+    }
+    pts.push(row); hs.push(hrow);
+  }
+  const quads = [];
+  for(let zi = 0; zi < CV_N; zi++){
+    for(let xi = 0; xi < CV_N; xi++){
+      const a = pts[zi][xi], b = pts[zi][xi + 1], c = pts[zi + 1][xi + 1], d = pts[zi + 1][xi];
+      const depth = (a[2] + b[2] + c[2] + d[2]) / 4;
+      const hAvg = (hs[zi][xi] + hs[zi][xi + 1] + hs[zi + 1][xi + 1] + hs[zi + 1][xi]) / 4;
+      const slope = (hs[zi][xi + 1] - hs[zi][xi]) + (hs[zi + 1][xi] - hs[zi][xi]);
+      quads.push({a, b, c, d, depth, hAvg, slope});
+    }
+  }
+  quads.sort((p, q) => q.depth - p.depth);
+  for(const qd of quads){
+    const col = cvPalette(qd.hAvg + 0.5);
+    const shade = Math.min(1.15, Math.max(0.7, 1 - qd.slope * 0.6));
+    ctx.beginPath();
+    ctx.moveTo(qd.a[0], qd.a[1]); ctx.lineTo(qd.b[0], qd.b[1]); ctx.lineTo(qd.c[0], qd.c[1]); ctx.lineTo(qd.d[0], qd.d[1]);
+    ctx.closePath();
+    ctx.fillStyle = `rgba(${Math.min(255, col[0] * shade) | 0},${Math.min(255, col[1] * shade) | 0},${Math.min(255, col[2] * shade) | 0},0.93)`;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(10,10,10,0.35)';
+    ctx.lineWidth = Math.max(0.6, dpr * 0.6);
+    ctx.stroke();
+  }
+}
+function coverLoop(now){
+  CV.raf = 0;
+  if(!covered) return;
+  cvDraw(now);
+  CV.raf = requestAnimationFrame(coverLoop);
+}
+function startCover(){
+  if(!CV.raf){ CV.last = 0; CV.raf = requestAnimationFrame(coverLoop); }
+}
+// on = true fades the stream out behind the logo and stops its audio/video; false fades it back in.
+function setCover(on, instant){
+  covered = on;
+  jset(COVER_KEY, on);
+  const t = tiles[STREAM_SLOT];
+  if(!t || !t.body) return;
+  clearTimeout(t.coverTimer);
+  if(on){
+    t.body.classList.add('covered');
+    t.el.classList.add('logo-only');
+    startCover();
+    const drop = () => { if(covered && t.frame.getAttribute('src') !== 'about:blank') t.frame.src = 'about:blank'; };
+    if(instant) drop(); else t.coverTimer = setTimeout(drop, 600);
+  } else {
+    t.body.classList.remove('covered');
+    t.el.classList.remove('logo-only');
+    const u = t.frame.dataset.src;
+    if(u && t.frame.getAttribute('src') !== u) t.frame.src = u;
+  }
+}
+
+/* Middle box: switch between the live stream and a stock watcher. Each choice is remembered. */
+const MID_STREAM_KEY = 'twall-v3-mid-stream', MID_CHART_KEY = 'twall-v3-mid-chart';
+// Shows which mode is active and keeps the link field in step with the saved stream link.
+function updateMidBtn(){
+  const mode = slots[STREAM_SLOT].type === 'chart' ? 'stock' : (covered ? 'logo' : 'stream');
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  const u = slots[STREAM_SLOT].type === 'stream' ? slots[STREAM_SLOT].url : (jget(MID_STREAM_KEY, {}).url || '');
+  if(document.activeElement !== $('midUrl')) $('midUrl').value = u || '';
+}
+// Logo and Live stream both use the stream box; Stock uses a stock watcher in the same spot.
+function setMode(mode){
+  covered = mode === 'logo';
+  jset(COVER_KEY, covered);
+  setMiddle(mode === 'stock' ? 'chart' : 'stream');
+  if(mode !== 'stock') setCover(covered, false);
+  updateMidBtn();
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+// The link is always saved, even while Logo or Stock is showing, so it is ready when you switch back.
+function applyMidUrl(){
+  const url = $('midUrl').value.trim();
+  if(slots[STREAM_SLOT].type === 'stream'){
+    slots[STREAM_SLOT] = {type:'stream', url};
+    saveState();
+    refreshStream(STREAM_SLOT);
+  } else {
+    jset(MID_STREAM_KEY, {type:'stream', url});
+  }
+  updateMidBtn();
+}
+$('midApply').addEventListener('click', applyMidUrl);
+$('midUrl').addEventListener('keydown', e => { if(e.key === 'Enter') applyMidUrl(); });
+function rebuildMiddle(){
+  const i = STREAM_SLOT, old = tiles[i];
+  if(old && old.timer) clearInterval(old.timer);
+  const t = slots[i].type === 'chart' ? buildChart(i) : buildStream(i);
+  tiles[i] = t;
+  if(old) old.el.replaceWith(t.el);
+  applyRows(i);
+  if(slots[i].type === 'chart'){ refreshChart(i); scheduleTile(i); }
+  else { refreshStream(i); setCover(covered, true); }
+  updateMidBtn();
+}
+function setMiddle(type){
+  const cur = slots[STREAM_SLOT];
+  if(cur.type === type) return;
+  jset(cur.type === 'stream' ? MID_STREAM_KEY : MID_CHART_KEY, cur);
+  slots[STREAM_SLOT] = jget(type === 'stream' ? MID_STREAM_KEY : MID_CHART_KEY, null)
+    || (type === 'stream' ? {type:'stream', url:''} : {type:'chart', symbol:'NASDAQ:META', interval:'5'});
+  saveState();
+  rebuildMiddle();
+}
+
 /* Boot */
 if(NOTES_ONLY){
   document.body.classList.add('notes-only');
@@ -707,6 +969,8 @@ if(NOTES_ONLY){
   buildTiles();
   refreshLayoutSelect();
   applyAll(true);
+  setCover(covered, true);
+  updateMidBtn();
 }
 </script>
 </body>
