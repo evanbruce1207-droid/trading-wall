@@ -3,138 +3,622 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live Trading Wall</title>
+<title>WarnerBruce&amp;Co Trading Floor</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0f14;--panel:#121821;--line:#223041;--text:#e6edf5;--muted:#8a9bb0;--accent:#3ea6ff;--cols:2}
+:root{
+  --ink:#e9e9e9; --mute:#7b7f87; --dim:#4a4e56;
+  --line:#1f1f1f; --line2:#3a3a3a; --panel:#0a0a0a; --panel2:#070707;
+  --heat-a:#f4e3a1; --heat-b:#e0503a;
+  --up:#3fe07a; --down:#ff4d4d;
+}
+[hidden],.hidden{display:none !important}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
-h1{font-size:18px;margin:0;font-weight:650}
-.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-select,input,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit}
-button{cursor:pointer}
-button:hover:not(:disabled){border-color:var(--accent)}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.primary{background:var(--accent);color:#04121f;border-color:var(--accent);font-weight:600}
-main{padding:12px;display:grid;gap:12px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:320px}
-.tile-bar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
-.tile-bar input{flex:1;min-width:0}
-.tile-bar button{padding:4px 8px}
-.tile iframe{border:0;width:100%;flex:1;min-height:280px;display:block}
-.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:60px 20px}
-footer{color:var(--muted);font-size:12px;padding:6px 18px 18px}
-@media (max-width:900px){main{grid-template-columns:1fr}}
+html,body{min-height:100%}
+body{
+  margin:0; color:var(--ink); background:#050505;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:40px 40px;
+  font:400 13px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  letter-spacing:.01em;
+}
+
+/* Hairline surfaces */
+.glass{background:var(--panel2); border:1px solid var(--line2)}
+
+/* Top bar */
+#topbar{
+  position:sticky; top:0; z-index:5;
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  padding:14px 18px; background:rgba(5,5,5,.92); border:0; border-bottom:1px solid var(--line2);
+}
+.brand{font-size:13px; font-weight:600; letter-spacing:.32em; text-transform:uppercase; line-height:1.3}
+.brand small{display:block; font-size:10px; font-weight:400; letter-spacing:.36em; color:var(--mute); margin-top:4px}
+.brand::after{content:""; display:block; height:1px; margin-top:10px; background:linear-gradient(90deg,var(--heat-a),var(--heat-b) 55%,transparent)}
+.bar{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+
+input,select,button,textarea{
+  font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line2); border-radius:0;
+  padding:7px 9px; transition:border-color .2s, background .2s;
+}
+input::placeholder,textarea::placeholder{color:var(--dim)}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--ink)}
+select option{background:#0a0a0a; color:var(--ink)}
+input[type=number]{width:120px}
+button{cursor:pointer; text-transform:uppercase; letter-spacing:.12em; font-size:11px}
+button:hover{border-color:var(--ink)}
+button:active{background:#141414}
+button.primary{background:var(--ink); color:#050505; border-color:var(--ink); font-weight:600}
+button.primary:hover{background:#fff; border-color:#fff}
+.box{margin:0; padding:12px 18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; border-left:0; border-right:0}
+.muted{color:var(--mute)}
+
+/* Grid */
+main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:10px}
+.tile{
+  display:flex; flex-direction:column; min-height:390px; overflow:hidden;
+  background:var(--panel); border:1px solid var(--line2); position:relative;
+  transition:border-color .25s;
+}
+.tile:hover{border-color:#6a6a6a}
+.tile[data-state="up"]{border-color:#3fe07a;box-shadow:0 0 18px rgba(63,224,122,.55),inset 0 0 22px rgba(63,224,122,.12)}
+.tile[data-state="down"]{border-color:#ff4d4d;box-shadow:0 0 18px rgba(255,77,77,.55),inset 0 0 22px rgba(255,77,77,.12)}
+.tile[data-state="up"] .last{color:#3fe07a;text-shadow:0 0 10px rgba(63,224,122,.7)}
+.tile[data-state="down"] .last{color:#ff4d4d;text-shadow:0 0 10px rgba(255,77,77,.7)}
+.tile-bar,.pos-bar,.quote{
+  display:flex; gap:6px; align-items:center; padding:7px 9px; flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+}
+.idx{font-size:10px; color:var(--dim); letter-spacing:.1em; min-width:22px}
+.tile-bar input{flex:1; min-width:0}
+.pos-bar input{flex:1; min-width:90px}
+.quote{justify-content:space-between; background:var(--panel2)}
+.last{font-weight:600; font-size:15px; font-variant-numeric:tabular-nums; color:#fff}
+.pl{font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-weight:600}
+.pl.muted{color:var(--mute); font-weight:400}
+.pl.up{color:var(--up)}
+.pl.down{color:var(--down)}
+.pl.flat{color:var(--mute)}
+.tile iframe{border:0; width:100%; flex:1; min-height:250px; display:block; background:#000}
+.tile.stream .tile-bar{border-bottom-color:var(--line2)}
+.stream-title{font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--heat-a); white-space:nowrap}
+.empty-stream{flex:1; display:grid; place-items:center; color:var(--mute); padding:20px; text-align:center; font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+.iconlink{color:var(--ink); text-decoration:none; padding:0 6px; font-size:14px}
+
+/* Notes panel */
+#notesPanel{
+  position:fixed; top:0; right:0; bottom:0; width:360px; z-index:10;
+  display:flex; flex-direction:column; background:var(--panel2); border:0; border-left:1px solid var(--line2);
+  transform:translateX(100%); transition:transform .25s ease;
+}
+#notesPanel.open{transform:none}
+.notes-head{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line2)}
+.notes-head strong{font-size:11px; letter-spacing:.3em; text-transform:uppercase; font-weight:600}
+#notes{flex:1; border:0; resize:none; padding:14px; font:14px/1.6 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--panel2)}
+
+.brand-line{display:flex; align-items:center; gap:10px}
+#orb{width:40px; height:40px; display:block; flex:none; animation:floaty 4s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(255,120,50,.55))}
+@keyframes floaty{50%{transform:translateY(-2px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#orb{animation:none}}
+.tabs{display:flex; gap:6px; padding:0}
+.tab{background:transparent; color:var(--mute)}
+.tab.on{color:var(--ink); border-color:var(--heat-a); box-shadow:inset 0 -2px 0 var(--heat-b)}
+.pane{margin:10px; height:calc(100vh - 170px); min-height:420px; border:1px solid var(--line2); background:var(--panel)}
+.pane iframe{width:100%; height:100%; border:0; display:block}
+.menu-wrap{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+.menu-items{display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.menu-items input{width:140px}
+.menu-items select{max-width:170px}
+.menu-items .sep{width:1px; height:22px; background:var(--line2); margin:0 4px}
+.views-bar{display:flex; align-items:center; gap:8px; padding:6px 10px 0}
+#viewsToggle{padding:3px 8px; font-size:10px}
+footer{color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:10px 18px 22px; border-top:1px solid var(--line); margin-top:6px}
+
+body.notes-only #topbar,body.notes-only main,body.notes-only #settingsBox,body.notes-only footer,body.notes-only #tabs,body.notes-only .pane,body.notes-only #menu,body.notes-only .views-bar{display:none}
+body.notes-only #notesPanel{position:fixed; inset:0; width:auto; transform:none; border:0}
+body.notes-only #popout,body.notes-only #closeNotes{display:none}
+
+@media (max-width:900px){main{grid-template-columns:1fr}#notesPanel{width:100%}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Live Trading Wall</h1>
-  <div class="controls">
-    <label>Columns
-      <select id="cols">
-        <option value="1">1</option><option value="2" selected>2</option>
-        <option value="3">3</option><option value="4">4</option><option value="5">5</option>
-      </select>
-    </label>
-    <button id="add" class="primary">+ Add screen</button>
-    <button id="reset">Reset</button>
+
+<header id="topbar">
+  <div class="brand"><div class="brand-line">WarnerBruce&amp;Co<canvas id="orb" aria-hidden="true"></canvas></div><small>Trading Floor</small></div>
+  <div class="bar">
+    <div class="menu-wrap">
+      <div id="menu" class="menu-items hidden">
+        <select id="layoutSel" title="Saved layouts"></select>
+        <button id="loadLayout">Load</button>
+        <button id="delLayout">Delete</button>
+        <input id="layoutName" type="text" placeholder="Layout name">
+        <button id="saveLayout" class="primary">Save</button>
+        <span class="sep"></span>
+        <button id="notesBtn" class="menu-item">Notes</button>
+        <button id="newsBtn" class="menu-item">News</button>
+        <button id="settingsBtn" class="menu-item">Settings</button>
+      </div>
+      <button id="menuBtn" class="primary">Menu ▾</button>
+    </div>
   </div>
 </header>
+
+
+<div id="settingsBox" class="box glass hidden">
+  <label class="muted">Finnhub API key (live stock prices)
+    <input id="finnKey" type="password" placeholder="Paste your free key" style="width:260px">
+  </label>
+  <button id="saveKey" class="primary">Save key</button>
+  <span id="keyStatus" class="muted"></span>
+  <label class="muted">News website
+    <input id="newsUrl" type="password" placeholder="https://www.wsj.com" style="width:260px">
+  </label>
+  <button id="toggleNewsUrl">Show</button>
+  <button id="saveNews" class="primary">Save news link</button>
+  <label class="muted"><input id="newsShow" type="checkbox"> Show News button</label>
+  <span id="newsStatus" class="muted"></span>
+</div>
+
+<div class="views-bar"><button id="viewsToggle">Views ▾</button>
+<nav id="tabs" class="tabs" hidden>
+  <button class="tab on" data-tab="wall">Trading wall</button>
+  <button class="tab" data-tab="map">Market map</button>
+  <button class="tab" data-tab="active">Most active</button>
+</nav>
+</div>
+
 <main id="grid"></main>
-<footer>Up to 10 screens. Enter a symbol (e.g. NASDAQ:AAPL, AMEX:SPY, BINANCE:BTCUSDT) or paste any embeddable live URL (e.g. a YouTube live embed or broker chart) into a screen. Free TradingView embeds can be delayed depending on the exchange and your data plan.</footer>
+<section id="pane-map" class="pane" hidden></section>
+<section id="pane-active" class="pane" hidden></section>
+
+<aside id="notesPanel">
+  <div class="notes-head">
+    <strong>Notes</strong>
+    <span class="bar">
+      <button id="popout">Pop out</button>
+      <button id="closeNotes">Close</button>
+    </span>
+  </div>
+  <textarea id="notes" placeholder="// notes"></textarea>
+</aside>
+
+<footer>
+  Stock charts are TradingView embeds and are delayed. Stock prices for profit tracking come from Finnhub's free tier (about 60 requests per minute). Crypto prices come from Binance. Profit figures use the live price, ignore fees, and are not financial advice.
+</footer>
 
 <script>
-const MAX = 10;
-const KEY = 'trading-wall-v1';
+const SLOT_COUNT = 9, STREAM_SLOT = 4;
 const INTERVALS = [['1','1m'],['5','5m'],['15','15m'],['60','1h'],['240','4h'],['D','1D']];
-const DEFAULT_SCREENS = [
-  {value:'AMEX:SPY', interval:'5'},
-  {value:'NASDAQ:QQQ', interval:'5'},
-  {value:'NASDAQ:NVDA', interval:'15'},
-  {value:'NASDAQ:AAPL', interval:'15'}
+const DEFAULT_SLOTS = [
+  {type:'chart', symbol:'AMEX:SPY', interval:'5'},
+  {type:'chart', symbol:'NASDAQ:QQQ', interval:'5'},
+  {type:'chart', symbol:'NASDAQ:AAPL', interval:'15'},
+  {type:'chart', symbol:'NASDAQ:NVDA', interval:'15'},
+  {type:'stream', url:''},
+  {type:'chart', symbol:'BINANCE:BTCUSDT', interval:'5'},
+  {type:'chart', symbol:'NASDAQ:MSFT', interval:'15'},
+  {type:'chart', symbol:'NASDAQ:TSLA', interval:'15'},
+  {type:'chart', symbol:'NASDAQ:AMZN', interval:'15'}
 ];
+const K = {state:'twall-v3-state', pos:'twall-v3-positions', layouts:'twall-v3-layouts', notes:'twall-v3-notes', key:'twall-v3-finnhub'};
+const NOTES_ONLY = location.hash === '#notes';
 
-let screens = load();
-const grid = document.getElementById('grid');
-const colsSel = document.getElementById('cols');
-const addBtn = document.getElementById('add');
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmt = n => Number(n).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:4});
 
-function load(){
-  try{
-    const raw = localStorage.getItem(KEY);
-    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr)) return arr.slice(0, MAX); }
-  }catch(e){}
-  return DEFAULT_SCREENS.map(s => ({...s}));
+function h(tag, attrs = {}, kids = []){
+  const n = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs)){
+    if(k === 'text') n.textContent = v;
+    else if(k === 'class') n.className = v;
+    else n.setAttribute(k, v);
+  }
+  kids.forEach(c => n.appendChild(c));
+  return n;
 }
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(screens)); }catch(e){}
+function jget(k, fb){
+  try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; }
 }
+function jset(k, v){
+  try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+}
+
+function normalize(saved){
+  if(!Array.isArray(saved) || saved.length !== SLOT_COUNT) return clone(DEFAULT_SLOTS);
+  const ok = saved.every((s, i) => i === STREAM_SLOT ? (s && s.type === 'stream') : (s && s.type === 'chart' && s.symbol));
+  if(!ok) return clone(DEFAULT_SLOTS);
+  return saved.map((s, i) => i === STREAM_SLOT
+    ? {type:'stream', url: s.url || ''}
+    : {type:'chart', symbol: String(s.symbol).toUpperCase(), interval: String(s.interval || '5')});
+}
+
+let slots = normalize(jget(K.state, null));
+let positions = jget(K.pos, {});
+const tiles = [];
+const pad = i => String(i + 1).padStart(2, '0');
+
+function saveState(){ jset(K.state, slots); }
 
 function srcFor(s){
-  if(/^https?:\/\//i.test(s.value)) return s.value;
   const p = new URLSearchParams({
-    symbol: s.value, interval: s.interval, theme: 'dark', style: '1',
+    symbol: s.symbol, interval: s.interval, theme: 'dark', style: '1',
     timezone: 'exchange', locale: 'en', hidesidetoolbar: '0', withdateranges: '1'
   });
   return 'https://s.tradingview.com/widgetembed/?' + p.toString();
 }
 
-function el(tag, attrs = {}, children = []){
-  const n = document.createElement(tag);
-  for(const [k, v] of Object.entries(attrs)){
-    if(k === 'text') n.textContent = v;
-    else if(k === 'on') for(const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
-    else n.setAttribute(k, v);
-  }
-  children.forEach(c => n.appendChild(c));
-  return n;
+function toEmbed(u){
+  try{
+    const url = new URL(u);
+    const host = url.hostname.replace(/^www\./, '');
+    if(host === 'youtu.be') return 'https://www.youtube.com/embed/' + url.pathname.slice(1) + '?autoplay=1';
+    if(host === 'youtube.com' || host === 'm.youtube.com'){
+      if(url.pathname === '/watch') return 'https://www.youtube.com/embed/' + url.searchParams.get('v') + '?autoplay=1';
+      if(url.pathname.startsWith('/live/')) return 'https://www.youtube.com/embed/' + url.pathname.split('/')[2] + '?autoplay=1';
+    }
+  }catch(e){}
+  return u;
 }
 
-function render(){
-  grid.style.setProperty('--cols', colsSel.value);
-  grid.innerHTML = '';
-  if(screens.length === 0){
-    grid.appendChild(el('div', {class:'empty', text:'No screens yet. Click "+ Add screen" to start.'}));
-  }
-  screens.forEach((s, i) => {
-    const input = el('input', {type:'text', value:s.value, placeholder:'Symbol or embed URL', spellcheck:'false'});
-    const sel = el('select', {title:'Interval'}, INTERVALS.map(([v, l]) => {
-      const o = el('option', {value:v, text:l}); if(v === s.interval) o.selected = true; return o;
-    }));
-    const apply = el('button', {text:'Apply', on:{click:() => {
-      const val = input.value.trim();
-      if(!val) return;
-      s.value = /^https?:\/\//i.test(val) ? val : val.toUpperCase();
-      s.interval = sel.value;
-      save(); render();
-    }}});
-    const remove = el('button', {text:'✕', title:'Remove screen', on:{click:() => {
-      screens.splice(i, 1); save(); render();
-    }}});
-    const open = el('a', {href: srcFor(s), target:'_blank', rel:'noopener', title:'Open this chart in a new tab', text:'↗', style:'color:var(--accent);text-decoration:none;padding:0 6px;font-size:16px'});
-    const frame = el('iframe', {src: srcFor(s), allow:'fullscreen', title:'Screen ' + (i + 1)});
-    grid.appendChild(el('section', {class:'tile'}, [
-      el('div', {class:'tile-bar'}, [input, sel, apply, open, remove]),
-      frame
-    ]));
+function buildChart(i){
+  const symIn = h('input', {type:'text', spellcheck:'false', placeholder:'NASDAQ:AAPL'});
+  const intSel = h('select', {title:'Interval'}, INTERVALS.map(([v, l]) => h('option', {value:v, text:l})));
+  const applyBtn = h('button', {text:'Apply'});
+  const openA = h('a', {class:'iconlink', target:'_blank', rel:'noopener', title:'Open chart in new tab', text:'↗'});
+  const last = h('span', {class:'last', text:'—'});
+  const pl = h('span', {class:'pl muted', text:'Enter buy price to track'});
+  const buyIn = h('input', {type:'number', step:'any', min:'0', placeholder:'Buy price'});
+  const shIn = h('input', {type:'number', step:'any', min:'0', placeholder:'Shares (opt.)'});
+  const posBtn = h('button', {text:'Save position'});
+  const frame = h('iframe', {allow:'fullscreen', title:'Chart ' + (i + 1)});
+  const el = h('section', {class:'tile'}, [
+    h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), symIn, intSel, applyBtn, openA]),
+    h('div', {class:'quote'}, [last, pl]),
+    h('div', {class:'pos-bar'}, [buyIn, shIn, posBtn]),
+    frame
+  ]);
+  const t = {i, el, symIn, intSel, openA, last, pl, buyIn, shIn, frame, price:null, note:'', timer:null};
+
+  applyBtn.addEventListener('click', () => {
+    const v = symIn.value.trim().toUpperCase();
+    if(!v) return;
+    slots[i] = {type:'chart', symbol:v, interval:intSel.value};
+    saveState();
+    refreshChart(i);
+    scheduleTile(i);
   });
-  addBtn.disabled = screens.length >= MAX;
-  addBtn.textContent = screens.length >= MAX ? 'Maximum of 10 reached' : '+ Add screen';
+  symIn.addEventListener('keydown', e => { if(e.key === 'Enter') applyBtn.click(); });
+
+  posBtn.addEventListener('click', () => {
+    const sym = slots[i].symbol;
+    const buy = parseFloat(buyIn.value);
+    const sh = parseFloat(shIn.value);
+    if(buy > 0) positions[sym] = {buy, shares: sh > 0 ? sh : 0};
+    else delete positions[sym];
+    jset(K.pos, positions);
+    renderQuote(i);
+  });
+  return t;
 }
 
-addBtn.addEventListener('click', () => {
-  if(screens.length >= MAX) return;
-  screens.push({value:'NASDAQ:AAPL', interval:'5'});
-  save(); render();
-});
-document.getElementById('reset').addEventListener('click', () => {
-  screens = DEFAULT_SCREENS.map(s => ({...s}));
-  save(); render();
-});
-colsSel.addEventListener('change', render);
+function refreshChart(i){
+  const t = tiles[i], s = slots[i];
+  t.symIn.value = s.symbol;
+  t.intSel.value = s.interval;
+  const src = srcFor(s);
+  if(t.frame.dataset.src !== src){ t.frame.dataset.src = src; t.frame.src = src; }
+  t.openA.href = src;
+  const pos = positions[s.symbol];
+  t.buyIn.value = pos ? pos.buy : '';
+  t.shIn.value = pos && pos.shares ? pos.shares : '';
+  renderQuote(i);
+}
 
-render();
+function setPL(t, cls, text){
+  t.pl.className = 'pl ' + cls;
+  t.pl.textContent = text;
+  t.el.dataset.state = (cls === 'up' || cls === 'down') ? cls : '';
+}
+
+function renderQuote(i){
+  const t = tiles[i], s = slots[i];
+  if(s.type !== 'chart') return;
+  t.last.textContent = t.price != null ? '$' + fmt(t.price) : (t.note || '—');
+  const pos = positions[s.symbol];
+  if(!pos){ setPL(t, 'muted', 'Enter buy price to track'); return; }
+  if(t.price == null){ setPL(t, 'muted', 'Awaiting live price…'); return; }
+  const diff = t.price - pos.buy;
+  const pct = diff / pos.buy * 100;
+  const cls = Math.abs(diff) < 1e-9 ? 'flat' : diff > 0 ? 'up' : 'down';
+  const word = cls === 'up' ? 'Profiting' : cls === 'down' ? 'Not profiting' : 'Breakeven';
+  const sign = diff >= 0 ? '+' : '−';
+  let text = `${word} ${sign}${Math.abs(pct).toFixed(2)}%`;
+  if(pos.shares > 0) text += ` (${sign}$${fmt(Math.abs(diff * pos.shares))})`;
+  setPL(t, cls, text);
+}
+
+async function fetchPrice(i){
+  const t = tiles[i], sym = slots[i].symbol;
+  let price = null, note = '';
+  try{
+    if(sym.startsWith('BINANCE:')){
+      const r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=' + encodeURIComponent(sym.slice(8)));
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      price = parseFloat((await r.json()).price);
+    } else {
+      const key = jget(K.key, '');
+      if(!key){ note = 'Add Finnhub key in Settings'; }
+      else {
+        const r = await fetch('https://finnhub.io/api/v1/quote?symbol=' + encodeURIComponent(sym.split(':').pop()) + '&token=' + encodeURIComponent(key));
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json();
+        if(j.c > 0) price = j.c; else note = 'No quote for this symbol';
+      }
+    }
+  }catch(e){ note = 'Price unavailable'; }
+  if(slots[i].symbol !== sym) return; // symbol changed while request was in flight
+  if(price != null && isFinite(price)){ t.price = price; t.note = ''; }
+  else t.note = note;
+  renderQuote(i);
+}
+
+function scheduleTile(i){
+  const t = tiles[i], s = slots[i];
+  clearInterval(t.timer);
+  if(s.type !== 'chart') return;
+  t.price = null; t.note = '';
+  renderQuote(i);
+  fetchPrice(i);
+  const every = s.symbol.startsWith('BINANCE:') ? 3000 : 10000;
+  t.timer = setInterval(() => fetchPrice(i), every);
+}
+
+function buildStream(i){
+  const urlIn = h('input', {type:'text', spellcheck:'false', placeholder:'Paste live stream embed or YouTube link'});
+  const applyBtn = h('button', {text:'Apply'});
+  const frame = h('iframe', {allow:'autoplay; fullscreen; encrypted-media; picture-in-picture', title:'Live stream'});
+  const empty = h('div', {class:'empty-stream', text:'Paste a live stream link above and press Apply'});
+  const el = h('section', {class:'tile stream'}, [
+    h('div', {class:'tile-bar'}, [h('span', {class:'idx', text:pad(i)}), h('span', {class:'stream-title', text:'Live stream'}), urlIn, applyBtn]),
+    empty,
+    frame
+  ]);
+  const t = {i, el, urlIn, frame, empty};
+  applyBtn.addEventListener('click', () => {
+    slots[i] = {type:'stream', url: urlIn.value.trim()};
+    saveState();
+    refreshStream(i);
+  });
+  urlIn.addEventListener('keydown', e => { if(e.key === 'Enter') applyBtn.click(); });
+  return t;
+}
+
+function refreshStream(i){
+  const t = tiles[i], raw = slots[i].url || '', u = toEmbed(raw);
+  t.urlIn.value = raw;
+  if(u && t.frame.dataset.src !== u){ t.frame.dataset.src = u; t.frame.src = u; }
+  t.frame.hidden = !u;
+  t.empty.hidden = !!u;
+}
+
+function buildTiles(){
+  const grid = $('grid');
+  grid.innerHTML = '';
+  tiles.length = 0;
+  for(let i = 0; i < SLOT_COUNT; i++){
+    const t = i === STREAM_SLOT ? buildStream(i) : buildChart(i);
+    tiles.push(t);
+    grid.appendChild(t.el);
+  }
+}
+
+// Refresh each tile in place; nothing else is touched.
+function applyAll(stagger){
+  slots.forEach((s, i) => {
+    if(s.type === 'stream'){ refreshStream(i); return; }
+    refreshChart(i);
+    setTimeout(() => scheduleTile(i), stagger ? i * 250 : 0);
+  });
+}
+
+/* Saved layouts */
+function refreshLayoutSelect(selectName){
+  const sel = $('layoutSel');
+  const L = jget(K.layouts, {});
+  sel.innerHTML = '';
+  sel.appendChild(h('option', {value:'__default__', text:'Default layout'}));
+  Object.keys(L).sort().forEach(n => sel.appendChild(h('option', {value:n, text:n})));
+  if(selectName) sel.value = selectName;
+}
+$('saveLayout').addEventListener('click', () => {
+  const name = $('layoutName').value.trim();
+  if(!name || name === '__default__') return;
+  const L = jget(K.layouts, {});
+  L[name] = clone(slots);
+  jset(K.layouts, L);
+  $('layoutName').value = '';
+  refreshLayoutSelect(name);
+});
+$('loadLayout').addEventListener('click', () => {
+  const name = $('layoutSel').value;
+  const keepStream = slots[STREAM_SLOT];
+  let next;
+  if(name === '__default__') next = clone(DEFAULT_SLOTS);
+  else {
+    const L = jget(K.layouts, {});
+    if(!L[name]) return;
+    next = normalize(L[name]);
+  }
+  next[STREAM_SLOT] = keepStream; // the stream link stays the same across layouts
+  slots = next;
+  saveState();
+  applyAll(true);
+});
+$('delLayout').addEventListener('click', () => {
+  const name = $('layoutSel').value;
+  if(name === '__default__') return;
+  const L = jget(K.layouts, {});
+  delete L[name];
+  jset(K.layouts, L);
+  refreshLayoutSelect();
+});
+
+/* Settings */
+$('settingsBtn').addEventListener('click', () => $('settingsBox').classList.toggle('hidden'));
+$('finnKey').value = jget(K.key, '');
+$('saveKey').addEventListener('click', () => {
+  jset(K.key, $('finnKey').value.trim());
+  $('keyStatus').textContent = 'Saved in this browser.';
+  slots.forEach((s, i) => { if(s.type === 'chart') scheduleTile(i); });
+});
+
+/* Notes */
+const notesEl = $('notes');
+try{ notesEl.value = localStorage.getItem(K.notes) || ''; }catch(e){}
+let noteTimer;
+notesEl.addEventListener('input', () => {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { try{ localStorage.setItem(K.notes, notesEl.value); }catch(e){} }, 250);
+});
+window.addEventListener('storage', e => {
+  if(e.key === K.notes && e.newValue !== null && document.activeElement !== notesEl) notesEl.value = e.newValue;
+});
+$('notesBtn').addEventListener('click', () => $('notesPanel').classList.toggle('open'));
+$('closeNotes').addEventListener('click', () => $('notesPanel').classList.remove('open'));
+$('popout').addEventListener('click', () => {
+  window.open(location.pathname + '#notes', 'twall-notes', 'width=420,height=760');
+});
+
+/* News button: opens the website you save in Settings */
+const NEWS_KEY = 'twall-v3-news';
+$('newsUrl').value = jget(NEWS_KEY, '');
+$('saveNews').addEventListener('click', () => {
+  let u = $('newsUrl').value.trim();
+  if(u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+  $('newsUrl').value = u;
+  jset(NEWS_KEY, u);
+  $('newsStatus').textContent = u ? 'News link saved.' : 'News link cleared.';
+});
+$('newsBtn').addEventListener('click', () => {
+  const u = jget(NEWS_KEY, '');
+  if(!u){
+    $('settingsBox').classList.remove('hidden');
+    $('newsStatus').textContent = 'Paste a news website here and press Save news link.';
+    $('newsUrl').focus();
+    return;
+  }
+  window.open(u, '_blank', 'noopener');
+});
+
+/* Hide or show the link and the News button */
+const NEWS_SHOW_KEY = 'twall-v3-news-show';
+$('newsShow').checked = jget(NEWS_SHOW_KEY, true);
+$('newsBtn').hidden = !$('newsShow').checked;
+$('newsShow').addEventListener('change', () => {
+  jset(NEWS_SHOW_KEY, $('newsShow').checked);
+  $('newsBtn').hidden = !$('newsShow').checked;
+});
+$('toggleNewsUrl').addEventListener('click', () => {
+  const f = $('newsUrl');
+  const hidden = f.type === 'password';
+  f.type = hidden ? 'text' : 'password';
+  $('toggleNewsUrl').textContent = hidden ? 'Hide' : 'Show';
+});
+
+/* Menu: one button in the top right that opens every option */
+$('menuBtn').addEventListener('click', e => { e.stopPropagation(); $('menu').classList.toggle('hidden'); });
+document.addEventListener('click', e => {
+  if(!$('menu').contains(e.target) && e.target !== $('menuBtn')) $('menu').classList.add('hidden');
+});
+$('menu').addEventListener('click', e => {
+  if(e.target.closest('.menu-item')) $('menu').classList.add('hidden');
+});
+
+/* Views arrow: drops the view tabs down and back up */
+$('viewsToggle').addEventListener('click', () => {
+  const tabs = $('tabs');
+  tabs.hidden = !tabs.hidden;
+  $('viewsToggle').textContent = tabs.hidden ? 'Views ▾' : 'Views ▴';
+});
+
+/* Tabs: Trading wall / Market map / Most active. Each TradingView widget loads the first time its tab opens. */
+const PANE_SRC = {
+  map: 'https://s.tradingview.com/embed-widget/stock-heatmap/#' + encodeURIComponent(JSON.stringify({
+    exchanges: [], dataSource: 'SPX500', grouping: 'sector', blockSize: 'market_cap_basic', blockColor: 'change',
+    locale: 'en', colorTheme: 'dark', hasTopBar: true, isDataSetEnabled: false, isZoomEnabled: true,
+    hasSymbolTooltip: true, width: '100%', height: '100%'
+  })),
+  active: 'https://s.tradingview.com/embed-widget/hotlists/#' + encodeURIComponent(JSON.stringify({
+    exchange: 'US', showChart: true, locale: 'en', colorTheme: 'dark', isTransparent: false,
+    showSymbolLogo: true, showFloatingTooltip: false, width: '100%', height: '100%'
+  }))
+};
+const paneLoaded = {};
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $('grid').hidden = name !== 'wall';
+  ['map', 'active'].forEach(k => { $('pane-' + k).hidden = name !== k; });
+  if(name !== 'wall' && !paneLoaded[name]){
+    paneLoaded[name] = true;
+    $('pane-' + name).appendChild(h('iframe', {src: PANE_SRC[name], allow:'fullscreen', title: name === 'map' ? 'Market map' : 'Most active'}));
+  }
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+/* Orb logo: a small animated point-sphere beside the title */
+(function(){
+  const cv = $('orb');
+  if(!cv || NOTES_ONLY) return;
+  const ctx = cv.getContext('2d');
+  const S = 40, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = S * dpr; cv.height = S * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const N = 220, pts = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for(let i = 0; i < N; i++){
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = golden * i;
+    pts.push({x: Math.cos(th) * r, y, z: Math.sin(th) * r, s: Math.random() * Math.PI * 2});
+  }
+  const ORANGE = [255, 130, 50], MAGENTA = [190, 80, 220];
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 0;
+  function draw(){
+    ctx.clearRect(0, 0, S, S);
+    const R = S * 0.42, c = S / 2;
+    const ry = t * 0.5, rx = Math.sin(t * 0.3) * 0.6;
+    const cyw = Math.cos(ry), syw = Math.sin(ry), cxw = Math.cos(rx), sxw = Math.sin(rx);
+    for(const p of pts){
+      const wob = 1 + 0.12 * Math.sin(t * 1.8 + p.s * 3 + p.y * 4) + 0.06 * Math.sin(t * 2.7 + p.x * 5);
+      const x = p.x * wob, y = p.y * wob, z = p.z * wob;
+      const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw;
+      const y2 = y * cxw - z1 * sxw, z2 = y * sxw + z1 * cxw;
+      const depth = (z2 + 1) / 2;
+      const m = (Math.sin(p.s + t * 0.9 + p.y * 2) + 1) / 2;
+      const r = ORANGE[0] + (MAGENTA[0] - ORANGE[0]) * m;
+      const g = ORANGE[1] + (MAGENTA[1] - ORANGE[1]) * m;
+      const b = ORANGE[2] + (MAGENTA[2] - ORANGE[2]) * m;
+      ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${0.2 + depth * 0.8})`;
+      ctx.beginPath();
+      ctx.arc(c + x1 * R, c + y2 * R, 0.5 + depth * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function loop(){ t += 0.02; draw(); requestAnimationFrame(loop); }
+  if(reduce) draw(); else loop();
+})();
+
+/* Boot */
+if(NOTES_ONLY){
+  document.body.classList.add('notes-only');
+  $('notesPanel').classList.add('open');
+} else {
+  buildTiles();
+  refreshLayoutSelect();
+  applyAll(true);
+}
 </script>
 </body>
 </html>
