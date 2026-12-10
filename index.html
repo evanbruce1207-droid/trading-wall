@@ -113,6 +113,14 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .menu-items select{max-width:170px}
 .menu-items .sep{width:1px; height:22px; background:var(--line2); margin:0 4px}
 .views-bar{display:flex; align-items:center; gap:8px; padding:6px 10px 0}
+.menu-check{display:inline-flex; gap:4px; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap}
+body.hide-pos .pos-bar{display:none}
+body.big-charts .tile-bar,body.big-charts .pos-bar{display:none}
+body.big-charts main{padding:4px; gap:4px; grid-template-rows:repeat(3,minmax(0,calc((100vh - 110px) / 3)))}
+body.big-charts .tile{min-height:0}
+body.big-charts .tile iframe{min-height:0}
+body.big-charts .quote{padding:4px 8px}
+@media (max-width:900px){body.big-charts main{grid-template-rows:none}}
 #viewsToggle{padding:3px 8px; font-size:10px}
 footer{color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:10px 18px 22px; border-top:1px solid var(--line); margin-top:6px}
 
@@ -135,6 +143,8 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
         <button id="delLayout">Delete</button>
         <input id="layoutName" type="text" placeholder="Layout name">
         <button id="saveLayout" class="primary">Save</button>
+        <label class="muted menu-check"><input id="hidePos" type="checkbox"> Hide buy fields</label>
+        <label class="muted menu-check"><input id="bigCharts" type="checkbox"> Large charts</label>
         <span class="sep"></span>
         <button id="notesBtn" class="menu-item">Notes</button>
         <button id="newsBtn" class="menu-item">News</button>
@@ -147,10 +157,13 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
 
 <div id="settingsBox" class="box glass hidden">
-  <label class="muted">Finnhub API key (live stock prices)
-    <input id="finnKey" type="password" placeholder="Paste your free key" style="width:260px">
-  </label>
-  <button id="saveKey" class="primary">Save key</button>
+  <span id="keyRow" class="bar">
+    <label class="muted">Finnhub API key (live stock prices)
+      <input id="finnKey" type="password" placeholder="Paste your free key" style="width:260px">
+    </label>
+    <button id="saveKey" class="primary">Save key</button>
+  </span>
+  <span id="keySaved" class="muted" hidden>Finnhub key saved <button id="clearKey">Remove key</button></span>
   <span id="keyStatus" class="muted"></span>
   <label class="muted">News website
     <input id="newsUrl" type="password" placeholder="https://www.wsj.com" style="width:260px">
@@ -468,12 +481,41 @@ $('delLayout').addEventListener('click', () => {
 
 /* Settings */
 $('settingsBtn').addEventListener('click', () => $('settingsBox').classList.toggle('hidden'));
-$('finnKey').value = jget(K.key, '');
+// The key is never shown again once saved; the box hides and "Remove key" appears instead.
+function refreshKeyUI(){
+  const has = !!jget(K.key, '');
+  $('keyRow').hidden = has;
+  $('keySaved').hidden = !has;
+}
+function restartStockPrices(){ slots.forEach((s, i) => { if(s.type === 'chart') scheduleTile(i); }); }
 $('saveKey').addEventListener('click', () => {
-  jset(K.key, $('finnKey').value.trim());
-  $('keyStatus').textContent = 'Saved in this browser.';
-  slots.forEach((s, i) => { if(s.type === 'chart') scheduleTile(i); });
+  const v = $('finnKey').value.trim();
+  if(!v) return;
+  jset(K.key, v);
+  $('finnKey').value = '';
+  refreshKeyUI();
+  restartStockPrices();
+  $('settingsBox').classList.add('hidden');
 });
+$('clearKey').addEventListener('click', () => {
+  jset(K.key, '');
+  refreshKeyUI();
+  restartStockPrices();
+});
+refreshKeyUI();
+
+/* Display options: hide buy fields, and large charts */
+const VIEW_KEY = 'twall-v3-view';
+const view = jget(VIEW_KEY, {hidePos:false, big:false});
+function applyView(){
+  document.body.classList.toggle('hide-pos', !!view.hidePos);
+  document.body.classList.toggle('big-charts', !!view.big);
+  $('hidePos').checked = !!view.hidePos;
+  $('bigCharts').checked = !!view.big;
+}
+$('hidePos').addEventListener('change', e => { view.hidePos = e.target.checked; jset(VIEW_KEY, view); applyView(); });
+$('bigCharts').addEventListener('change', e => { view.big = e.target.checked; jset(VIEW_KEY, view); applyView(); });
+applyView();
 
 /* Notes */
 const notesEl = $('notes');
