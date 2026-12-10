@@ -101,6 +101,30 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 #keyStatus:empty,#newsStatus:empty{display:none}
 #keyStatus,#newsStatus{margin-top:8px; font-size:11px}
 
+/* Market status: tiny open/closed label in the top bar */
+.mkt{display:flex; align-items:center; gap:6px; font-size:9px; letter-spacing:.2em; text-transform:uppercase; white-space:nowrap}
+.mkt-dot{width:6px; height:6px; border-radius:50%; background:var(--mute)}
+.mkt.open{color:#3fe07a} .mkt.open .mkt-dot{background:#3fe07a; box-shadow:0 0 6px rgba(63,224,122,.7)}
+.mkt.closed{color:#ff4d4d} .mkt.closed .mkt-dot{background:#ff4d4d; box-shadow:0 0 6px rgba(255,77,77,.7)}
+
+/* Bottom section: ticker tape, portfolio total, market map, headlines */
+.bottom{padding:6px 10px 4px}
+.tape{border:1px solid var(--line2); background:var(--panel2); height:30px; overflow:hidden; margin-bottom:6px}
+.tape iframe{width:100%; height:100%; border:0; display:block}
+.bottom-grid{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:8px}
+.bottom-card{border:1px solid var(--line2); background:var(--panel); display:flex; flex-direction:column; min-height:0}
+.bottom-card.span{grid-column:1 / -1}
+.bottom-head{font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--heat-a); padding:4px 8px; border-bottom:1px solid var(--line)}
+.bottom-body{flex:1; min-height:0; height:120px; display:flex}
+.bottom-body iframe{flex:1; width:100%; height:100%; border:0; display:block}
+.pf{display:flex; gap:28px; align-items:baseline; flex-wrap:wrap; padding:6px 12px}
+.pf-lbl{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute)}
+.pf b{font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; margin-left:8px}
+.pf .pf-up{color:var(--up)}
+.pf .pf-down{color:var(--down)}
+.pf-note{font-size:11px; color:var(--mute)}
+@media (max-width:900px){.bottom-grid{grid-template-columns:1fr}}
+
 /* Stream cover: a dark logo panel that fades over the live stream */
 .stream-body{position:relative; flex:1; display:flex; flex-direction:column; min-height:250px}
 .stream-body iframe,.stream-body .empty-stream{transition:opacity .6s ease}
@@ -131,6 +155,16 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
   transform:translateX(100%); transition:transform .25s ease;
 }
 #notesPanel.open{transform:none}
+/* News panel: slides out from the left, opens the site you choose in Settings */
+#newsPanel{
+  position:fixed; top:0; left:0; bottom:0; width:460px; z-index:10;
+  display:flex; flex-direction:column; background:var(--panel2); border-right:1px solid var(--line2);
+  transform:translateX(-100%); transition:transform .25s ease;
+}
+#newsPanel.open{transform:none}
+#newsFrame{flex:1; width:100%; border:0; background:#fff; display:block}
+#newsHint{padding:10px 14px; font-size:11px; border-top:1px solid var(--line2)}
+#newsOpenTab{font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--heat-a); text-decoration:none; padding:4px 6px}
 .notes-head{display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line2)}
 .notes-head strong{font-size:11px; letter-spacing:.3em; text-transform:uppercase; font-weight:600}
 #notes{flex:1; border:0; resize:none; padding:14px; font:14px/1.6 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--panel2)}
@@ -155,7 +189,7 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .menu-check{display:inline-flex; gap:4px; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap}
 body.hide-pos .pos-bar{display:none}
 body.big-charts .tile-bar,body.big-charts .pos-bar{display:none}
-body.big-charts main{padding:4px; gap:4px; grid-template-rows:repeat(3,minmax(0,calc((100vh - 110px) / 3)))}
+body.big-charts main{padding:4px; gap:4px; grid-template-rows:repeat(3,minmax(0,calc((100vh - 110px - 230px) / 3)))}
 body.big-charts .tile{min-height:0}
 body.big-charts .tile iframe{min-height:0}
 body.big-charts .quote{padding:4px 8px}
@@ -163,7 +197,8 @@ body.big-charts .quote{padding:4px 8px}
 #viewsToggle{padding:3px 8px; font-size:10px}
 footer{color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:10px 18px 22px; border-top:1px solid var(--line); margin-top:6px}
 
-body.notes-only #topbar,body.notes-only main,body.notes-only #settingsBox,body.notes-only footer,body.notes-only #tabs,body.notes-only .pane,body.notes-only #menu,body.notes-only .views-bar{display:none}
+body.notes-only #topbar,body.notes-only #bottom,body.notes-only main,body.notes-only #settingsBox,body.notes-only footer,body.notes-only #tabs,body.notes-only .pane,body.notes-only #menu,body.notes-only .views-bar{display:none}
+body.notes-only #newsPanel{display:none}
 body.notes-only #notesPanel{position:fixed; inset:0; width:auto; transform:none; border:0}
 body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
@@ -255,6 +290,7 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 </div>
 
 <div class="views-bar"><button id="viewsToggle">Views ▾</button>
+<div class="mkt closed" id="mkt"><span class="mkt-dot"></span><span id="mktText">US market</span></div>
 <nav id="tabs" class="tabs" hidden>
   <button class="tab on" data-tab="wall">Trading wall</button>
   <button class="tab" data-tab="map">Market map</button>
@@ -266,6 +302,18 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 <section id="pane-map" class="pane" hidden></section>
 <section id="pane-active" class="pane" hidden></section>
 
+<aside id="newsPanel">
+  <div class="notes-head">
+    <strong>News</strong>
+    <span class="bar">
+      <a id="newsOpenTab" target="_blank" rel="noopener">Open in tab</a>
+      <button id="closeNews">Close</button>
+    </span>
+  </div>
+  <iframe id="newsFrame" title="News" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <div id="newsHint" class="muted">If the site stays blank, it doesn't allow being shown inside another page. Use Open in tab.</div>
+</aside>
+
 <aside id="notesPanel">
   <div class="notes-head">
     <strong>Notes</strong>
@@ -276,6 +324,28 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
   </div>
   <textarea id="notes" placeholder="// notes"></textarea>
 </aside>
+
+<section id="bottom" class="bottom">
+  <div id="tapeWrap" class="tape"></div>
+  <div class="bottom-grid">
+    <div class="bottom-card span">
+      <div class="bottom-head">Portfolio</div>
+      <div class="pf">
+        <div><span class="pf-lbl">Value</span><b id="pfValue">—</b></div>
+        <div><span class="pf-lbl">P/L</span><b id="pfPL">—</b></div>
+        <div class="pf-note" id="pfNote"></div>
+      </div>
+    </div>
+    <div class="bottom-card">
+      <div class="bottom-head">Market map</div>
+      <div id="mapWrap" class="bottom-body"></div>
+    </div>
+    <div class="bottom-card">
+      <div class="bottom-head">Headlines</div>
+      <div id="newsWrap" class="bottom-body"></div>
+    </div>
+  </div>
+</section>
 
 <footer>
   Stock charts are TradingView embeds and are delayed. Stock prices for profit tracking come from Finnhub's free tier (about 60 requests per minute). Crypto prices come from Binance. Profit figures use the live price, ignore fees, and are not financial advice.
@@ -452,6 +522,7 @@ function setPL(t, cls, text){
 }
 
 function renderQuote(i){
+  renderPortfolio();
   const t = tiles[i], s = slots[i];
   if(s.type !== 'chart') return;
   t.last.textContent = t.price != null ? '$' + fmt(t.price) : (t.note || '—');
@@ -670,8 +741,13 @@ $('newsBtn').addEventListener('click', () => {
     $('newsUrl').focus();
     return;
   }
-  window.open(u, '_blank', 'noopener');
+  const panel = $('newsPanel');
+  if(panel.classList.contains('open')){ panel.classList.remove('open'); return; }
+  $('newsOpenTab').href = u;
+  if($('newsFrame').dataset.src !== u){ $('newsFrame').dataset.src = u; $('newsFrame').src = u; }
+  panel.classList.add('open');
 });
+$('closeNews').addEventListener('click', () => $('newsPanel').classList.remove('open'));
 
 /* Hide or show the link and the News button */
 const NEWS_SHOW_KEY = 'twall-v3-news-show';
@@ -769,6 +845,62 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   function loop(){ t += 0.02; draw(); requestAnimationFrame(loop); }
   if(reduce) draw(); else loop();
 })();
+
+/* Bottom section: ticker tape, market map, headlines, portfolio total, and US market status */
+const TAPE_SRC = 'https://s.tradingview.com/embed-widget/ticker-tape/#' + encodeURIComponent(JSON.stringify({
+  symbols: [
+    {proxyName:'AMEX:SPY', title:'SPY'}, {proxyName:'NASDAQ:QQQ', title:'QQQ'}, {proxyName:'NASDAQ:AAPL', title:'AAPL'},
+    {proxyName:'NASDAQ:NVDA', title:'NVDA'}, {proxyName:'NASDAQ:META', title:'META'}, {proxyName:'NASDAQ:TSLA', title:'TSLA'},
+    {proxyName:'NASDAQ:AMZN', title:'AMZN'}, {proxyName:'NASDAQ:MSFT', title:'MSFT'}, {proxyName:'BINANCE:BTCUSDT', title:'BTC'}
+  ],
+  isTransparent: true, displayMode: 'adaptive', colorTheme: 'dark', locale: 'en'
+}));
+const NEWS_SRC = 'https://s.tradingview.com/embed-widget/timeline/#' + encodeURIComponent(JSON.stringify({
+  feedMode: 'all_symbols', isTransparent: true, displayMode: 'regular', width: '100%', height: '100%', colorTheme: 'dark', locale: 'en'
+}));
+function buildBottom(){
+  $('tapeWrap').appendChild(h('iframe', {src: TAPE_SRC, title: 'Ticker tape', scrolling: 'no'}));
+  $('mapWrap').appendChild(h('iframe', {src: PANE_SRC.map, title: 'Market map'}));
+  $('newsWrap').appendChild(h('iframe', {src: NEWS_SRC, title: 'Headlines'}));
+}
+// Totals every screen that has a buy price and a share count, using the live price on that screen.
+function renderPortfolio(){
+  let value = 0, cost = 0, pl = 0, withShares = 0, tracked = 0;
+  tiles.forEach((t, i) => {
+    const s = slots[i];
+    if(!t || s.type !== 'chart' || t.price == null) return;
+    const pos = positions[s.symbol];
+    if(!pos) return;
+    tracked++;
+    if(pos.shares > 0){
+      value += t.price * pos.shares;
+      cost += pos.buy * pos.shares;
+      pl += (t.price - pos.buy) * pos.shares;
+      withShares++;
+    }
+  });
+  const pv = $('pfValue'), pp = $('pfPL'), pn = $('pfNote');
+  if(!withShares){
+    pv.textContent = '—'; pp.textContent = '—'; pp.className = '';
+    pn.textContent = tracked ? 'Add a share count to a position to see its total.' : 'Save a buy price on a screen to start tracking.';
+    return;
+  }
+  const pct = cost ? pl / cost * 100 : 0;
+  const sign = pl >= 0 ? '+' : '−';
+  pv.textContent = '$' + fmt(value);
+  pp.className = pl >= 0 ? 'pf-up' : 'pf-down';
+  pp.textContent = sign + '$' + fmt(Math.abs(pl)) + ' (' + sign + Math.abs(pct).toFixed(2) + '%)';
+  pn.textContent = withShares + ' with shares · profit figures ignore fees';
+}
+// Green when the US stock market is open (9:30am to 4:00pm Eastern, Mon to Fri), red when closed.
+function updateMarket(){
+  const parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).formatToParts(new Date());
+  const get = type => parts.find(p => p.type === type).value;
+  const mins = parseInt(get('hour'), 10) * 60 + parseInt(get('minute'), 10);
+  const open = !['Sat', 'Sun'].includes(get('weekday')) && mins >= 570 && mins < 960;
+  $('mkt').className = 'mkt ' + (open ? 'open' : 'closed');
+  $('mktText').textContent = open ? 'US market open' : 'US market closed';
+}
 
 /* Stream cover: a dark, slowly growing 3D data surface with the logo, fades over the live stream */
 const COVER_KEY = 'twall-v3-cover';
@@ -971,6 +1103,10 @@ if(NOTES_ONLY){
   applyAll(true);
   setCover(covered, true);
   updateMidBtn();
+  buildBottom();
+  renderPortfolio();
+  updateMarket();
+  setInterval(updateMarket, 30000);
 }
 </script>
 </body>
