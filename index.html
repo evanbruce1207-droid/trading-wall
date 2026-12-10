@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Trading Wall</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121821;--line:#223041;--text:#e6edf5;--muted:#8a9bb0;--accent:#3ea6ff;--cols:2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+h1{font-size:18px;margin:0;font-weight:650}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--accent);color:#04121f;border-color:var(--accent);font-weight:600}
+main{padding:12px;display:grid;gap:12px;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-height:320px}
+.tile-bar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tile-bar input{flex:1;min-width:0}
+.tile-bar button{padding:4px 8px}
+.tile iframe{border:0;width:100%;flex:1;min-height:280px;display:block}
+.empty{grid-column:1/-1;color:var(--muted);text-align:center;padding:60px 20px}
+footer{color:var(--muted);font-size:12px;padding:6px 18px 18px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Live Trading Wall</h1>
+  <div class="controls">
+    <label>Columns
+      <select id="cols">
+        <option value="1">1</option><option value="2" selected>2</option>
+        <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+      </select>
+    </label>
+    <button id="add" class="primary">+ Add screen</button>
+    <button id="reset">Reset</button>
+  </div>
+</header>
+<main id="grid"></main>
+<footer>Up to 10 screens. Enter a symbol (e.g. NASDAQ:AAPL, AMEX:SPY, BINANCE:BTCUSDT) or paste any embeddable live URL (e.g. a YouTube live embed or broker chart) into a screen. Free TradingView embeds can be delayed depending on the exchange and your data plan.</footer>
+
+<script>
+const MAX = 10;
+const KEY = 'trading-wall-v1';
+const INTERVALS = [['1','1m'],['5','5m'],['15','15m'],['60','1h'],['240','4h'],['D','1D']];
+const DEFAULT_SCREENS = [
+  {value:'AMEX:SPY', interval:'5'},
+  {value:'NASDAQ:QQQ', interval:'5'},
+  {value:'NASDAQ:NVDA', interval:'15'},
+  {value:'NASDAQ:AAPL', interval:'15'}
+];
+
+let screens = load();
+const grid = document.getElementById('grid');
+const colsSel = document.getElementById('cols');
+const addBtn = document.getElementById('add');
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr)) return arr.slice(0, MAX); }
+  }catch(e){}
+  return DEFAULT_SCREENS.map(s => ({...s}));
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(screens)); }catch(e){}
+}
+
+function srcFor(s){
+  if(/^https?:\/\//i.test(s.value)) return s.value;
+  const p = new URLSearchParams({
+    symbol: s.value, interval: s.interval, theme: 'dark', style: '1',
+    timezone: 'exchange', locale: 'en', hidesidetoolbar: '0', withdateranges: '1'
+  });
+  return 'https://s.tradingview.com/widgetembed/?' + p.toString();
+}
+
+function el(tag, attrs = {}, children = []){
+  const n = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs)){
+    if(k === 'text') n.textContent = v;
+    else if(k === 'on') for(const [ev, fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else n.setAttribute(k, v);
+  }
+  children.forEach(c => n.appendChild(c));
+  return n;
+}
+
+function render(){
+  grid.style.setProperty('--cols', colsSel.value);
+  grid.innerHTML = '';
+  if(screens.length === 0){
+    grid.appendChild(el('div', {class:'empty', text:'No screens yet. Click "+ Add screen" to start.'}));
+  }
+  screens.forEach((s, i) => {
+    const input = el('input', {type:'text', value:s.value, placeholder:'Symbol or embed URL', spellcheck:'false'});
+    const sel = el('select', {title:'Interval'}, INTERVALS.map(([v, l]) => {
+      const o = el('option', {value:v, text:l}); if(v === s.interval) o.selected = true; return o;
+    }));
+    const apply = el('button', {text:'Apply', on:{click:() => {
+      const val = input.value.trim();
+      if(!val) return;
+      s.value = /^https?:\/\//i.test(val) ? val : val.toUpperCase();
+      s.interval = sel.value;
+      save(); render();
+    }}});
+    const remove = el('button', {text:'✕', title:'Remove screen', on:{click:() => {
+      screens.splice(i, 1); save(); render();
+    }}});
+    const open = el('a', {href: srcFor(s), target:'_blank', rel:'noopener', title:'Open this chart in a new tab', text:'↗', style:'color:var(--accent);text-decoration:none;padding:0 6px;font-size:16px'});
+    const frame = el('iframe', {src: srcFor(s), allow:'fullscreen', title:'Screen ' + (i + 1)});
+    grid.appendChild(el('section', {class:'tile'}, [
+      el('div', {class:'tile-bar'}, [input, sel, apply, open, remove]),
+      frame
+    ]));
+  });
+  addBtn.disabled = screens.length >= MAX;
+  addBtn.textContent = screens.length >= MAX ? 'Maximum of 10 reached' : '+ Add screen';
+}
+
+addBtn.addEventListener('click', () => {
+  if(screens.length >= MAX) return;
+  screens.push({value:'NASDAQ:AAPL', interval:'5'});
+  save(); render();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  screens = DEFAULT_SCREENS.map(s => ({...s}));
+  save(); render();
+});
+colsSel.addEventListener('change', render);
+
+render();
+</script>
+</body>
+</html>
