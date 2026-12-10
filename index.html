@@ -108,14 +108,15 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .mkt.closed{color:#ff4d4d} .mkt.closed .mkt-dot{background:#ff4d4d; box-shadow:0 0 6px rgba(255,77,77,.7)}
 
 /* Bottom section: ticker tape, portfolio total, market map, headlines */
-.bottom{padding:6px 10px 4px}
-.tape{border:1px solid var(--line2); background:var(--panel2); height:30px; overflow:hidden; margin-bottom:6px}
+.bottom{padding:10px; display:flex; flex-direction:column; gap:10px}
+.tape{border:1px solid var(--line2); background:var(--panel2); overflow:hidden; min-height:46px}
+.tape .tradingview-widget-container{width:100%}
 .tape iframe{width:100%; height:100%; border:0; display:block}
 .bottom-grid{display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:8px}
 .bottom-card{border:1px solid var(--line2); background:var(--panel); display:flex; flex-direction:column; min-height:0}
 .bottom-card.span{grid-column:1 / -1}
 .bottom-head{font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--heat-a); padding:4px 8px; border-bottom:1px solid var(--line)}
-.bottom-body{flex:1; min-height:0; height:120px; display:flex}
+
 .bottom-body iframe{flex:1; width:100%; height:100%; border:0; display:block}
 .pf{display:flex; gap:28px; align-items:baseline; flex-wrap:wrap; padding:6px 12px}
 .pf-lbl{font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute)}
@@ -188,13 +189,62 @@ main{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padd
 .row-tog{padding:2px 6px; font-size:9px; letter-spacing:.1em; color:var(--mute)}
 .menu-check{display:inline-flex; gap:4px; align-items:center; font-size:11px; text-transform:uppercase; letter-spacing:.08em; white-space:nowrap}
 body.hide-pos .pos-bar{display:none}
+body.hide-sym .tile-bar{display:none}
+.tile-bar[hidden],.pos-bar[hidden]{display:none !important}
 body.big-charts .tile-bar,body.big-charts .pos-bar{display:none}
-body.big-charts main{padding:4px; gap:4px; grid-template-rows:repeat(3,minmax(0,calc((100vh - 110px - 230px) / 3)))}
+body.hide-all #bottom{display:none}
+body.big-charts main{padding:4px; gap:4px; grid-template-rows:repeat(3,minmax(0,calc((100vh - 110px) / 3)))}
 body.big-charts .tile{min-height:0}
 body.big-charts .tile iframe{min-height:0}
 body.big-charts .quote{padding:4px 8px}
 @media (max-width:900px){body.big-charts main{grid-template-rows:none}}
 #viewsToggle{padding:3px 8px; font-size:10px}
+.view-btn{padding:3px 8px; font-size:10px}
+.view-btn.on{color:var(--ink); border-color:var(--heat-a); box-shadow:inset 0 -2px 0 var(--heat-b)}
+
+/* Portfolio: glass panels, used by the middle box and the Portfolio page */
+.pf-glass{background:rgba(14,14,16,.42); backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid rgba(255,255,255,.14); border-radius:14px; box-shadow:0 10px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08)}
+.pf-wallpaper{background:radial-gradient(circle at 18% 12%, rgba(255,120,40,.22), transparent 45%), radial-gradient(circle at 86% 88%, rgba(63,224,122,.14), transparent 42%), #050505}
+.pf-up{color:var(--up)} .pf-down{color:var(--down)} .pf-flat{color:var(--mute)}
+.pf-lbl{font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute)}
+.pf-sub{font-size:11px; color:var(--mute)}
+/* Middle box */
+.tile.pf-tile{background:transparent; border:0; box-shadow:none; min-height:390px}
+.pf-mid{flex:1; display:flex; flex-direction:column; padding:14px 16px; margin:4px; overflow:hidden; min-height:0}
+.pf-head{display:flex; justify-content:space-between; align-items:baseline; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--heat-a)}
+.pf-total{font-size:30px; font-weight:600; margin-top:12px; font-variant-numeric:tabular-nums}
+.pf-pl{font-size:13px; margin-top:4px; font-variant-numeric:tabular-nums}
+.pf-list{margin-top:14px; overflow:auto; flex:1; min-height:0; border-top:1px solid rgba(255,255,255,.1)}
+.pf-r{display:grid; grid-template-columns:1fr auto auto; gap:12px; padding:7px 0; font-size:12px; border-bottom:1px solid rgba(255,255,255,.06); font-variant-numeric:tabular-nums}
+.pf-empty{font-size:12px; color:var(--mute); margin-top:14px; line-height:1.6}
+/* Portfolio page */
+#pane-portfolio{height:auto; min-height:0; border:0; background:transparent; margin:10px}
+.pf-page{padding:14px; border-radius:18px}
+.pf-cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:10px}
+.pf-card{padding:14px 16px}
+.pf-val{font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; margin-top:6px}
+.pf-card .pf-sub{margin-top:4px}
+.pf-table-wrap{overflow:auto; margin-bottom:10px}
+.pf-table{width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums}
+.pf-table th{text-align:right; padding:10px 12px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--mute); font-weight:400; border-bottom:1px solid rgba(255,255,255,.12); white-space:nowrap}
+.pf-table td{text-align:right; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.06); white-space:nowrap}
+.pf-table th:first-child,.pf-table td:first-child{text-align:left; font-weight:600; letter-spacing:.08em}
+.pf-alloc{padding:14px 16px; margin-bottom:10px}
+.pf-alloc-row{display:grid; grid-template-columns:90px 1fr 56px; gap:12px; align-items:center; font-size:12px; padding:5px 0; font-variant-numeric:tabular-nums}
+.pf-bar{height:8px; background:rgba(255,255,255,.07); border-radius:6px; overflow:hidden}
+.pf-bar i{display:block; height:100%; background:linear-gradient(90deg,var(--heat-b),var(--heat-a)); border-radius:6px}
+.pf-foot{font-size:10px; color:var(--mute); letter-spacing:.04em; line-height:1.6; padding:0 4px}
+/* Rotation: portfolio glass panel laid over the middle box while it rotates with the logo */
+.pf-overlay{position:absolute; inset:0; z-index:4; display:flex; flex-direction:column; padding:14px 16px; overflow:hidden; margin:0; border-radius:0}
+.pf-overlay{opacity:0; visibility:hidden; transition:opacity .8s ease, visibility .8s}
+.pf-overlay.show{opacity:1; visibility:visible}
+.pf-overlay .pf-list{min-height:0}
+/* Bottom section: taller map and headlines, kept below the screens in Large charts mode. */
+.bottom-body{flex:1; min-height:0; display:flex}
+.bottom-card[hidden]{display:none !important}
+.map-body{height:clamp(480px,64vh,820px)}
+.news-body{height:clamp(420px,52vh,700px)}
 footer{color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; padding:10px 18px 22px; border-top:1px solid var(--line); margin-top:6px}
 
 body.notes-only #topbar,body.notes-only #bottom,body.notes-only main,body.notes-only #settingsBox,body.notes-only footer,body.notes-only #tabs,body.notes-only .pane,body.notes-only #menu,body.notes-only .views-bar{display:none}
@@ -217,8 +267,6 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
         <button id="delLayout">Delete</button>
         <input id="layoutName" type="text" placeholder="Layout name">
         <button id="saveLayout" class="primary">Save</button>
-        <label class="muted menu-check"><input id="hidePos" type="checkbox"> Hide buy fields</label>
-        <label class="muted menu-check"><input id="bigCharts" type="checkbox"> Large charts</label>
         <span class="sep"></span>
         <button id="notesBtn" class="menu-item">Notes</button>
         <button id="newsBtn" class="menu-item">News</button>
@@ -239,7 +287,14 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
         <button data-mode="logo">Logo</button>
         <button data-mode="stock">Stock</button>
         <button data-mode="stream">Live stream</button>
+        <button data-mode="portfolio">Portfolio</button>
+        <button data-mode="rotate">Rotate</button>
       </div>
+    </div>
+    <div class="set-row">
+      <span class="muted">Rotate logo and portfolio every</span>
+      <input id="rotSecs" type="number" min="5" max="600" step="5" value="15" style="width:80px">
+      <span class="muted">seconds</span>
     </div>
     <div class="set-row">
       <input id="midUrl" type="text" spellcheck="false" placeholder="Live stream link (YouTube or embed)" style="flex:1; min-width:200px">
@@ -249,16 +304,14 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
   <section class="set-sec">
     <h3>Screens</h3>
-    <div class="set-row">
-      <span class="set-label">Symbol rows</span>
-      <button id="hideSymAll">Hide all</button>
-      <button id="showSymAll">Show all</button>
-    </div>
-    <div class="set-row">
-      <span class="set-label">Buy rows</span>
-      <button id="hidePosAll">Hide all</button>
-      <button id="showPosAll">Show all</button>
-    </div>
+    <div class="set-row"><label class="muted menu-check"><input id="hidePos" type="checkbox"> Hide buy fields</label></div>
+    <div class="set-row"><label class="muted menu-check"><input id="hideSym" type="checkbox"> Hide symbol fields</label></div>
+  </section>
+
+  <section class="set-sec">
+    <h3>Bottom section</h3>
+    <div class="set-row"><label class="muted menu-check"><input id="showMap" type="checkbox"> Market map</label></div>
+    <div class="set-row"><label class="muted menu-check"><input id="showNews" type="checkbox"> Headlines</label></div>
   </section>
 
   <section class="set-sec">
@@ -291,16 +344,20 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
 <div class="views-bar"><button id="viewsToggle">Views ▾</button>
 <div class="mkt closed" id="mkt"><span class="mkt-dot"></span><span id="mktText">US market</span></div>
+<button id="bigBtn" class="view-btn">Large charts</button>
+<button id="allBtn" class="view-btn">Hide all</button>
 <nav id="tabs" class="tabs" hidden>
   <button class="tab on" data-tab="wall">Trading wall</button>
   <button class="tab" data-tab="map">Market map</button>
   <button class="tab" data-tab="active">Most active</button>
+  <button class="tab" data-tab="portfolio">Portfolio</button>
 </nav>
 </div>
 
 <main id="grid"></main>
 <section id="pane-map" class="pane" hidden></section>
 <section id="pane-active" class="pane" hidden></section>
+<section id="pane-portfolio" class="pane pf-wallpaper pf-page" hidden></section>
 
 <aside id="newsPanel">
   <div class="notes-head">
@@ -327,23 +384,13 @@ body.notes-only #popout,body.notes-only #closeNotes{display:none}
 
 <section id="bottom" class="bottom">
   <div id="tapeWrap" class="tape"></div>
-  <div class="bottom-grid">
-    <div class="bottom-card span">
-      <div class="bottom-head">Portfolio</div>
-      <div class="pf">
-        <div><span class="pf-lbl">Value</span><b id="pfValue">—</b></div>
-        <div><span class="pf-lbl">P/L</span><b id="pfPL">—</b></div>
-        <div class="pf-note" id="pfNote"></div>
-      </div>
-    </div>
-    <div class="bottom-card">
-      <div class="bottom-head">Market map</div>
-      <div id="mapWrap" class="bottom-body"></div>
-    </div>
-    <div class="bottom-card">
-      <div class="bottom-head">Headlines</div>
-      <div id="newsWrap" class="bottom-body"></div>
-    </div>
+  <div class="bottom-card" id="mapCard">
+    <div class="bottom-head">Market map</div>
+    <div id="mapWrap" class="bottom-body map-body"></div>
+  </div>
+  <div class="bottom-card" id="newsCard">
+    <div class="bottom-head">Headlines</div>
+    <div id="newsWrap" class="bottom-body news-body"></div>
   </div>
 </section>
 
@@ -391,11 +438,13 @@ function jset(k, v){
 
 function normalize(saved){
   if(!Array.isArray(saved) || saved.length !== SLOT_COUNT) return clone(DEFAULT_SLOTS);
-  const ok = saved.every((s, i) => i === STREAM_SLOT ? (s && (s.type === 'stream' || (s.type === 'chart' && s.symbol))) : (s && s.type === 'chart' && s.symbol));
+  const ok = saved.every((s, i) => i === STREAM_SLOT ? (s && (s.type === 'stream' || s.type === 'portfolio' || (s.type === 'chart' && s.symbol))) : (s && s.type === 'chart' && s.symbol));
   if(!ok) return clone(DEFAULT_SLOTS);
-  return saved.map((s, i) => (i !== STREAM_SLOT || s.type === 'chart')
-    ? {type:'chart', symbol: String(s.symbol).toUpperCase(), interval: String(s.interval || '5')}
-    : {type:'stream', url: s.url || ''});
+  return saved.map((s, i) => {
+    if(i === STREAM_SLOT && s.type === 'stream') return {type:'stream', url: s.url || ''};
+    if(i === STREAM_SLOT && s.type === 'portfolio') return {type:'portfolio'};
+    return {type:'chart', symbol: String(s.symbol).toUpperCase(), interval: String(s.interval || '5')};
+  });
 }
 
 let slots = normalize(jget(K.state, null));
@@ -427,7 +476,7 @@ function toEmbed(u){
 }
 
 /* Per-screen row toggles: hide the symbol row and/or the buy row. The profit line always stays. */
-const ROW_KEY = 'twall-v3-rows';
+const ROW_KEY = 'twall-v3-rows-2';
 let rowState = jget(ROW_KEY, {});
 function rowHidden(i, which){ return !!(rowState[i] && rowState[i][which]); }
 function setRowHidden(i, which, val){
@@ -446,14 +495,6 @@ function applyRows(i){
   t.posTog.textContent = posH ? 'Buy ▴' : 'Buy ▾';
 }
 
-/* Settings: hide or show every screen's symbol row or buy row at once */
-function setAllRows(which, hide){
-  tiles.forEach((t, i) => { if(slots[i].type === 'chart') setRowHidden(i, which, hide); });
-}
-$('hideSymAll').addEventListener('click', () => setAllRows('sym', true));
-$('showSymAll').addEventListener('click', () => setAllRows('sym', false));
-$('hidePosAll').addEventListener('click', () => setAllRows('pos', true));
-$('showPosAll').addEventListener('click', () => setAllRows('pos', false));
 
 function buildChart(i){
   const symIn = h('input', {type:'text', spellcheck:'false', placeholder:'NASDAQ:AAPL'});
@@ -559,7 +600,7 @@ async function fetchPrice(i){
     }
   }catch(e){ note = 'Price unavailable'; }
   if(slots[i].symbol !== sym) return; // symbol changed while request was in flight
-  if(price != null && isFinite(price)){ t.price = price; t.note = ''; }
+  if(price != null && isFinite(price)){ PRICES[slots[i].symbol] = price; t.price = price; t.note = ''; }
   else t.note = note;
   renderQuote(i);
 }
@@ -600,7 +641,7 @@ function buildStream(i){
 function refreshStream(i){
   const t = tiles[i], raw = slots[i].url || '', u = toEmbed(raw);
   $('midUrl').value = raw;
-  if(u && t.frame.dataset.src !== u){ t.frame.dataset.src = u; if(!covered) t.frame.src = u; }
+  if(u && t.frame.dataset.src !== u){ t.frame.dataset.src = u; if(!covered && !rotOn) t.frame.src = u; }
   t.frame.hidden = !u;
   t.empty.hidden = !!u;
 }
@@ -610,7 +651,7 @@ function buildTiles(){
   grid.innerHTML = '';
   tiles.length = 0;
   for(let i = 0; i < SLOT_COUNT; i++){
-    const t = slots[i].type === 'chart' ? buildChart(i) : buildStream(i);
+    const t = buildAny(i);
     tiles.push(t);
     grid.appendChild(t.el);
     applyRows(i);
@@ -620,6 +661,7 @@ function buildTiles(){
 // Refresh each tile in place; nothing else is touched.
 function applyAll(stagger){
   slots.forEach((s, i) => {
+    if(s.type === 'portfolio'){ renderPortfolio(); return; }
     if(s.type === 'stream'){ refreshStream(i); return; }
     refreshChart(i);
     setTimeout(() => scheduleTile(i), stagger ? i * 250 : 0);
@@ -693,17 +735,24 @@ $('clearKey').addEventListener('click', () => {
 });
 refreshKeyUI();
 
-/* Display options: hide buy fields, and large charts */
-const VIEW_KEY = 'twall-v3-view';
-const view = jget(VIEW_KEY, {hidePos:false, big:false});
+/* Display options. Fields are set in Settings. Large charts and Hide all are buttons on the screens. */
+const VIEW_KEY = 'twall-v3-view-2';
+const view = Object.assign({hidePos:false, hideSym:false, big:false, hideAll:false}, jget(VIEW_KEY, {}));
 function applyView(){
   document.body.classList.toggle('hide-pos', !!view.hidePos);
-  document.body.classList.toggle('big-charts', !!view.big);
+  document.body.classList.toggle('hide-sym', !!view.hideSym);
+  document.body.classList.toggle('big-charts', !!view.big || !!view.hideAll);
+  document.body.classList.toggle('hide-all', !!view.hideAll);
   $('hidePos').checked = !!view.hidePos;
-  $('bigCharts').checked = !!view.big;
+  $('hideSym').checked = !!view.hideSym;
+  $('bigBtn').classList.toggle('on', !!view.big);
+  $('allBtn').classList.toggle('on', !!view.hideAll);
 }
-$('hidePos').addEventListener('change', e => { view.hidePos = e.target.checked; jset(VIEW_KEY, view); applyView(); });
-$('bigCharts').addEventListener('change', e => { view.big = e.target.checked; jset(VIEW_KEY, view); applyView(); });
+function saveView(){ jset(VIEW_KEY, view); applyView(); }
+$('hidePos').addEventListener('change', e => { view.hidePos = e.target.checked; saveView(); });
+$('hideSym').addEventListener('change', e => { view.hideSym = e.target.checked; saveView(); });
+$('bigBtn').addEventListener('click', () => { view.big = !view.big; saveView(); });
+$('allBtn').addEventListener('click', () => { view.hideAll = !view.hideAll; saveView(); });
 applyView();
 
 /* Notes */
@@ -764,6 +813,19 @@ $('toggleNewsUrl').addEventListener('click', () => {
   $('toggleNewsUrl').textContent = hidden ? 'Hide' : 'Show';
 });
 
+/* Bottom section: show or hide the market map and headlines */
+const BOTTOM_KEY = 'twall-v3-bottom';
+const bottomView = Object.assign({map: true, news: true}, jget(BOTTOM_KEY, {}));
+function applyBottom(){
+  $('mapCard').hidden = !bottomView.map;
+  $('newsCard').hidden = !bottomView.news;
+  $('showMap').checked = bottomView.map;
+  $('showNews').checked = bottomView.news;
+}
+$('showMap').addEventListener('change', e => { bottomView.map = e.target.checked; jset(BOTTOM_KEY, bottomView); applyBottom(); });
+$('showNews').addEventListener('change', e => { bottomView.news = e.target.checked; jset(BOTTOM_KEY, bottomView); applyBottom(); });
+applyBottom();
+
 /* Menu: one button in the top right that opens every option */
 $('menuBtn').addEventListener('click', e => { e.stopPropagation(); $('menu').classList.toggle('hidden'); });
 document.addEventListener('click', e => {
@@ -797,7 +859,9 @@ function showTab(name){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $('grid').hidden = name !== 'wall';
   ['map', 'active'].forEach(k => { $('pane-' + k).hidden = name !== k; });
-  if(name !== 'wall' && !paneLoaded[name]){
+  $('pane-portfolio').hidden = name !== 'portfolio';
+  if(name === 'portfolio') renderPortfolio();
+  if(name !== 'wall' && name !== 'portfolio' && !paneLoaded[name]){
     paneLoaded[name] = true;
     $('pane-' + name).appendChild(h('iframe', {src: PANE_SRC[name], allow:'fullscreen', title: name === 'map' ? 'Market map' : 'Most active'}));
   }
@@ -846,51 +910,122 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   if(reduce) draw(); else loop();
 })();
 
-/* Bottom section: ticker tape, market map, headlines, portfolio total, and US market status */
-const TAPE_SRC = 'https://s.tradingview.com/embed-widget/ticker-tape/#' + encodeURIComponent(JSON.stringify({
+/* Bottom section: market map and headlines. Also the US market status in the Views row. */
+const TAPE_CFG = {
   symbols: [
-    {proxyName:'AMEX:SPY', title:'SPY'}, {proxyName:'NASDAQ:QQQ', title:'QQQ'}, {proxyName:'NASDAQ:AAPL', title:'AAPL'},
-    {proxyName:'NASDAQ:NVDA', title:'NVDA'}, {proxyName:'NASDAQ:META', title:'META'}, {proxyName:'NASDAQ:TSLA', title:'TSLA'},
-    {proxyName:'NASDAQ:AMZN', title:'AMZN'}, {proxyName:'NASDAQ:MSFT', title:'MSFT'}, {proxyName:'BINANCE:BTCUSDT', title:'BTC'}
+    {description:'SPY', proName:'AMEX:SPY'}, {description:'QQQ', proName:'NASDAQ:QQQ'}, {description:'AAPL', proName:'NASDAQ:AAPL'},
+    {description:'NVDA', proName:'NASDAQ:NVDA'}, {description:'META', proName:'NASDAQ:META'}, {description:'TSLA', proName:'NASDAQ:TSLA'},
+    {description:'AMZN', proName:'NASDAQ:AMZN'}, {description:'MSFT', proName:'NASDAQ:MSFT'}, {description:'BTC', proName:'BINANCE:BTCUSDT'}
   ],
-  isTransparent: true, displayMode: 'adaptive', colorTheme: 'dark', locale: 'en'
-}));
-const NEWS_SRC = 'https://s.tradingview.com/embed-widget/timeline/#' + encodeURIComponent(JSON.stringify({
-  feedMode: 'all_symbols', isTransparent: true, displayMode: 'regular', width: '100%', height: '100%', colorTheme: 'dark', locale: 'en'
-}));
-function buildBottom(){
-  $('tapeWrap').appendChild(h('iframe', {src: TAPE_SRC, title: 'Ticker tape', scrolling: 'no'}));
-  $('mapWrap').appendChild(h('iframe', {src: PANE_SRC.map, title: 'Market map'}));
-  $('newsWrap').appendChild(h('iframe', {src: NEWS_SRC, title: 'Headlines'}));
+  showSymbolLogo: false, isTransparent: true, displayMode: 'adaptive', colorTheme: 'dark', locale: 'en'
+};
+const TIMELINE_CFG = {feedMode: 'all_symbols', isTransparent: true, displayMode: 'regular', width: '100%', height: '100%', colorTheme: 'dark', locale: 'en'};
+// A TradingView embed: a container, a script that names the widget, and the settings as JSON inside the script.
+function tvEmbed(name, cfg, fill){
+  const box = h('div', {class: 'tradingview-widget-container', style: fill ? 'height:100%;width:100%' : 'width:100%'});
+  box.appendChild(h('div', {class: 'tradingview-widget-container__widget', style: fill ? 'height:100%;width:100%' : 'width:100%'}));
+  const sc = h('script', {type: 'text/javascript', src: 'https://s3.tradingview.com/external-embedding/embed-widget-' + name + '.js', async: ''});
+  sc.textContent = JSON.stringify(cfg);
+  box.appendChild(sc);
+  return box;
 }
-// Totals every screen that has a buy price and a share count, using the live price on that screen.
-function renderPortfolio(){
-  let value = 0, cost = 0, pl = 0, withShares = 0, tracked = 0;
-  tiles.forEach((t, i) => {
-    const s = slots[i];
-    if(!t || s.type !== 'chart' || t.price == null) return;
-    const pos = positions[s.symbol];
-    if(!pos) return;
-    tracked++;
-    if(pos.shares > 0){
-      value += t.price * pos.shares;
-      cost += pos.buy * pos.shares;
-      pl += (t.price - pos.buy) * pos.shares;
-      withShares++;
-    }
+function buildBottom(){
+  $('tapeWrap').appendChild(tvEmbed('ticker-tape', TAPE_CFG, false));
+  $('mapWrap').appendChild(h('iframe', {src: PANE_SRC.map, title: 'Market map'}));
+  $('newsWrap').appendChild(tvEmbed('timeline', TIMELINE_CFG, true));
+}
+// Portfolio: every position you have entered, valued at the last price its screen received.
+const PRICES = {};
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money = n => '$' + fmt(Math.abs(n));
+const sgn = n => n >= 0 ? '+' : '−';
+const pctTxt = n => sgn(n) + Math.abs(n).toFixed(2) + '%';
+const plClass = n => (n == null || Math.abs(n) < 1e-9) ? 'pf-flat' : n > 0 ? 'pf-up' : 'pf-down';
+function holdings(){
+  return Object.keys(positions).map(sym => {
+    const p = positions[sym];
+    const shares = p.shares > 0 ? p.shares : 0;
+    const price = PRICES[sym] != null ? PRICES[sym] : null;
+    const value = price != null && shares > 0 ? price * shares : null;
+    const cost = shares > 0 ? p.buy * shares : null;
+    return {
+      sym, name: sym.split(':').pop(), buy: p.buy, shares, price, value, cost,
+      pl: value != null ? value - cost : null,
+      plPct: price != null ? (price - p.buy) / p.buy * 100 : null
+    };
   });
-  const pv = $('pfValue'), pp = $('pfPL'), pn = $('pfNote');
-  if(!withShares){
-    pv.textContent = '—'; pp.textContent = '—'; pp.className = '';
-    pn.textContent = tracked ? 'Add a share count to a position to see its total.' : 'Save a buy price on a screen to start tracking.';
+}
+function totals(rows){
+  const priced = rows.filter(r => r.value != null);
+  const value = priced.reduce((a, r) => a + r.value, 0);
+  const cost = priced.reduce((a, r) => a + r.cost, 0);
+  return {value, cost, pl: value - cost, plPct: cost ? (value - cost) / cost * 100 : 0,
+    priced: priced.length, withShares: rows.filter(r => r.shares > 0).length};
+}
+const weightOf = (r, tot) => r.value != null && tot.value > 0 ? r.value / tot.value * 100 : null;
+const byValue = (a, b) => ((b.value ?? -Infinity) - (a.value ?? -Infinity)) || a.name.localeCompare(b.name);
+function midHTML(rows, tot){
+  const head = `<div class="pf-head"><span>Portfolio</span><span class="pf-sub">${tot.withShares} with shares</span></div>`;
+  if(!rows.length) return head + '<div class="pf-empty">No positions yet. Enter a buy price and share count on any screen, and it will show here.</div>';
+  const held = rows.filter(r => r.shares > 0).sort(byValue).slice(0, 7);
+  const list = held.map(r => `<div class="pf-r"><span>${esc(r.name)}</span><span>${r.price != null ? '$' + fmt(r.price) : '—'}</span><span class="${plClass(r.plPct)}">${r.plPct != null ? pctTxt(r.plPct) : '—'}</span></div>`).join('');
+  const total = tot.priced ? '$' + fmt(tot.value) : '—';
+  const pl = tot.priced
+    ? `<div class="pf-pl ${plClass(tot.pl)}">${sgn(tot.pl)}${money(tot.pl)} (${pctTxt(tot.plPct)})</div>`
+    : '<div class="pf-pl pf-flat">Awaiting live prices</div>';
+  return head + `<div class="pf-total">${total}</div>${pl}<div class="pf-list">${list || '<div class="pf-empty">Positions have no share count yet.</div>'}</div>`;
+}
+function renderPortfolioPage(rows, tot){
+  if(!rows){ rows = holdings(); tot = totals(rows); }
+  const pane = $('pane-portfolio');
+  const held = rows.filter(r => r.shares > 0);
+  if(!held.length){
+    pane.innerHTML = '<div class="pf-glass pf-card"><div class="pf-lbl">Portfolio</div><p class="pf-empty">No positions yet. Enter a buy price and share count on any screen, and your portfolio will fill in here.</p></div>';
     return;
   }
-  const pct = cost ? pl / cost * 100 : 0;
-  const sign = pl >= 0 ? '+' : '−';
-  pv.textContent = '$' + fmt(value);
-  pp.className = pl >= 0 ? 'pf-up' : 'pf-down';
-  pp.textContent = sign + '$' + fmt(Math.abs(pl)) + ' (' + sign + Math.abs(pct).toFixed(2) + '%)';
-  pn.textContent = withShares + ' with shares · profit figures ignore fees';
+  const ranked = held.filter(r => r.plPct != null).sort((a, b) => b.plPct - a.plPct);
+  const best = ranked[0], worst = ranked[ranked.length - 1];
+  const card = (label, val, sub, c) => `<div class="pf-glass pf-card"><div class="pf-lbl">${label}</div><div class="pf-val ${c || ''}">${val}</div>${sub ? `<div class="pf-sub">${sub}</div>` : ''}</div>`;
+  const cards = [
+    card('Market value', tot.priced ? '$' + fmt(tot.value) : '—', `${tot.priced} of ${held.length} priced`),
+    card('Cost basis', '$' + fmt(tot.cost), 'Priced positions only'),
+    card('Unrealized P/L', tot.priced ? sgn(tot.pl) + money(tot.pl) : '—', '', tot.priced ? plClass(tot.pl) : ''),
+    card('Return', tot.priced ? pctTxt(tot.plPct) : '—', '', tot.priced ? plClass(tot.plPct) : ''),
+    card('Positions', held.length, `${rows.length - held.length} watch only`),
+    card('Best', best ? esc(best.name) : '—', best ? pctTxt(best.plPct) : '', best ? plClass(best.plPct) : ''),
+    card('Worst', worst ? esc(worst.name) : '—', worst ? pctTxt(worst.plPct) : '', worst ? plClass(worst.plPct) : '')
+  ].join('');
+  const thead = '<tr><th>Symbol</th><th>Shares</th><th>Buy</th><th>Last</th><th>Value</th><th>Cost</th><th>P/L</th><th>P/L %</th><th>Weight</th></tr>';
+  const tbody = rows.slice().sort(byValue).map(r => {
+    const w = weightOf(r, tot);
+    return `<tr><td>${esc(r.name)}</td><td>${r.shares ? fmt(r.shares) : '—'}</td><td>$${fmt(r.buy)}</td>`
+      + `<td>${r.price != null ? '$' + fmt(r.price) : '—'}</td><td>${r.value != null ? '$' + fmt(r.value) : '—'}</td>`
+      + `<td>${r.cost != null ? '$' + fmt(r.cost) : '—'}</td><td class="${plClass(r.pl)}">${r.pl != null ? sgn(r.pl) + money(r.pl) : '—'}</td>`
+      + `<td class="${plClass(r.plPct)}">${r.plPct != null ? pctTxt(r.plPct) : '—'}</td><td>${w != null ? w.toFixed(1) + '%' : '—'}</td></tr>`;
+  }).join('');
+  const alloc = held.filter(r => weightOf(r, tot) != null).sort(byValue).map(r => {
+    const w = weightOf(r, tot);
+    return `<div class="pf-alloc-row"><span>${esc(r.name)}</span><div class="pf-bar"><i style="width:${w.toFixed(2)}%"></i></div><span>${w.toFixed(1)}%</span></div>`;
+  }).join('') || '<div class="pf-sub">Allocation appears once prices are live.</div>';
+  pane.innerHTML = `<div class="pf-cards">${cards}</div>`
+    + `<div class="pf-glass pf-table-wrap"><table class="pf-table"><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>`
+    + `<div class="pf-glass pf-alloc"><div class="pf-lbl" style="margin-bottom:8px">Allocation</div>${alloc}</div>`
+    + '<p class="pf-foot">Values use the last price each screen received, and stock prices may be delayed. Profit figures ignore fees. Positions without a share count are listed but not counted.</p>';
+}
+function renderPortfolio(){
+  const rows = holdings(), tot = totals(rows);
+  const mid = tiles[STREAM_SLOT];
+  if(mid && mid.portfolio) mid.card.innerHTML = midHTML(rows, tot);
+  if(mid && mid.overlay) mid.overlay.innerHTML = midHTML(rows, tot);
+  if(!$('pane-portfolio').hidden) renderPortfolioPage(rows, tot);
+}
+function buildPortfolioTile(){
+  const card = h('div', {class:'pf-glass pf-mid pf-wallpaper'});
+  return {el: h('div', {class:'tile pf-tile'}, [card]), card, portfolio: true, timer: null};
+}
+function buildAny(i){
+  const type = slots[i].type;
+  return type === 'chart' ? buildChart(i) : type === 'portfolio' ? buildPortfolioTile() : buildStream(i);
 }
 // Green when the US stock market is open (9:30am to 4:00pm Eastern, Mon to Fri), red when closed.
 function updateMarket(){
@@ -1036,7 +1171,7 @@ function setCover(on, instant){
     t.body.classList.remove('covered');
     t.el.classList.remove('logo-only');
     const u = t.frame.dataset.src;
-    if(u && t.frame.getAttribute('src') !== u) t.frame.src = u;
+    if(u && !rotOn && t.frame.getAttribute('src') !== u) t.frame.src = u;
   }
 }
 
@@ -1044,17 +1179,20 @@ function setCover(on, instant){
 const MID_STREAM_KEY = 'twall-v3-mid-stream', MID_CHART_KEY = 'twall-v3-mid-chart';
 // Shows which mode is active and keeps the link field in step with the saved stream link.
 function updateMidBtn(){
-  const mode = slots[STREAM_SLOT].type === 'chart' ? 'stock' : (covered ? 'logo' : 'stream');
+  const t0 = slots[STREAM_SLOT].type;
+  const mode = rotOn ? 'rotate' : t0 === 'chart' ? 'stock' : t0 === 'portfolio' ? 'portfolio' : (covered ? 'logo' : 'stream');
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   const u = slots[STREAM_SLOT].type === 'stream' ? slots[STREAM_SLOT].url : (jget(MID_STREAM_KEY, {}).url || '');
   if(document.activeElement !== $('midUrl')) $('midUrl').value = u || '';
 }
 // Logo and Live stream both use the stream box; Stock uses a stock watcher in the same spot.
 function setMode(mode){
+  stopRotation();
   covered = mode === 'logo';
   jset(COVER_KEY, covered);
-  setMiddle(mode === 'stock' ? 'chart' : 'stream');
-  if(mode !== 'stock') setCover(covered, false);
+  setMiddle(mode === 'stock' ? 'chart' : mode === 'portfolio' ? 'portfolio' : 'stream');
+  if(mode === 'logo' || mode === 'stream') setCover(covered, false);
+  if(mode === 'rotate') startRotation();
   updateMidBtn();
 }
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -1072,23 +1210,69 @@ function applyMidUrl(){
 }
 $('midApply').addEventListener('click', applyMidUrl);
 $('midUrl').addEventListener('keydown', e => { if(e.key === 'Enter') applyMidUrl(); });
+
+/* Rotate: the middle box alternates between the logo and the portfolio panel, every N seconds */
+const ROT_KEY = 'twall-v3-rotate-secs';
+let rotTimer = null, rotPhase = 0, rotOn = false;
+function rotSeconds(){ return Math.max(5, Math.min(600, parseInt(jget(ROT_KEY, 15), 10) || 15)); }
+function stopRotation(){
+  clearInterval(rotTimer); rotTimer = null;
+  if(!rotOn) return;
+  rotOn = false;
+  const t = tiles[STREAM_SLOT];
+  if(t && t.overlay){ t.overlay.remove(); t.overlay = null; }
+}
+function showRotPhase(instant){
+  const t = tiles[STREAM_SLOT];
+  if(!t || !t.overlay) return;
+  if(rotPhase === 0){
+    t.overlay.classList.remove('show');
+    setCover(true, instant);
+  } else {
+    setCover(false, true);
+    renderPortfolio();
+    t.overlay.classList.add('show');
+  }
+}
+function startRotation(){
+  stopRotation();
+  const t = tiles[STREAM_SLOT];
+  if(!t || !t.body) return;
+  rotOn = true;
+  t.overlay = h('div', {class:'pf-overlay pf-glass pf-wallpaper'});
+  t.el.appendChild(t.overlay);
+  rotPhase = 0;
+  showRotPhase(true);
+  rotTimer = setInterval(() => { rotPhase = 1 - rotPhase; showRotPhase(false); }, rotSeconds() * 1000);
+  updateMidBtn();
+}
+$('rotSecs').value = rotSeconds();
+$('rotSecs').addEventListener('change', () => {
+  const v = Math.max(5, Math.min(600, parseInt($('rotSecs').value, 10) || 15));
+  $('rotSecs').value = v;
+  jset(ROT_KEY, v);
+  if(rotOn) startRotation();
+});
 function rebuildMiddle(){
   const i = STREAM_SLOT, old = tiles[i];
   if(old && old.timer) clearInterval(old.timer);
-  const t = slots[i].type === 'chart' ? buildChart(i) : buildStream(i);
+  const t = buildAny(i);
   tiles[i] = t;
   if(old) old.el.replaceWith(t.el);
   applyRows(i);
   if(slots[i].type === 'chart'){ refreshChart(i); scheduleTile(i); }
-  else { refreshStream(i); setCover(covered, true); }
+  else if(slots[i].type === 'stream'){ refreshStream(i); setCover(covered, true); }
+  else renderPortfolio();
   updateMidBtn();
 }
 function setMiddle(type){
+  stopRotation();
   const cur = slots[STREAM_SLOT];
   if(cur.type === type) return;
-  jset(cur.type === 'stream' ? MID_STREAM_KEY : MID_CHART_KEY, cur);
-  slots[STREAM_SLOT] = jget(type === 'stream' ? MID_STREAM_KEY : MID_CHART_KEY, null)
-    || (type === 'stream' ? {type:'stream', url:''} : {type:'chart', symbol:'NASDAQ:META', interval:'5'});
+  const keys = {stream: MID_STREAM_KEY, chart: MID_CHART_KEY};
+  if(keys[cur.type]) jset(keys[cur.type], cur);
+  slots[STREAM_SLOT] = type === 'portfolio' ? {type:'portfolio'}
+    : (jget(keys[type], null) || (type === 'stream' ? {type:'stream', url:''} : {type:'chart', symbol:'NASDAQ:META', interval:'5'}));
   saveState();
   rebuildMiddle();
 }
